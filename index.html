@@ -6,18 +6,22 @@
 <title>Финотчёт ВБ — разрез по артикулам</title>
 <link rel="stylesheet" href="lib/ag-grid.css">
 <link rel="stylesheet" href="lib/ag-theme-balham.css">
-<link rel="stylesheet" href="style.css?v=2026121002">
+<link rel="stylesheet" href="style.css?v=2026121003">
 </head>
 <body>
 
-<table class="hdr"><tr>
-<td><a href="https://chromewebstore.google.com/detail/wbin-%E2%80%94-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-wildberr/dkpbihfjchandhkllkmljeijnlignhpk?authuser=0&amp;hl=ru"><img src="LogoVectorGray.svg" alt="WBin" class="logo"></a></td>
-<td>
+<div class="hdr">
+  <a href="https://chromewebstore.google.com/detail/wbin-%E2%80%94-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-wildberr/dkpbihfjchandhkllkmljeijnlignhpk?authuser=0&amp;hl=ru"><img src="LogoVectorGray.svg" alt="WBin" class="logo"></a>
+  <div class="name">
   <h2>Финотчёт</h2>
   <small>продукт экосистемы <a href="https://chromewebstore.google.com/detail/wbin-%E2%80%94-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-wildberr/dkpbihfjchandhkllkmljeijnlignhpk?authuser=0&amp;hl=ru">WBin — аналитика Wildberries</a></small>
-</td>
-<td><button type="button" data-guide="guide-main">Как пользоваться</button></td>
-</tr></table>
+  </div>
+  <button type="button" class="help" data-guide="guide-main"><b>?</b> Как пользоваться</button>
+  <a class="tg" href="https://t.me/+oZ8CQNJbRN1jODIx" target="_blank" rel="noopener">
+    <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" fill="#2a8fcb"/><path d="M31.5 0v31.5H0" fill="none" stroke="#14567f"/><path d="M.5 32V.5H32" fill="none" stroke="#8fd0f2"/><path fill="#fff" d="M5 15.6 26.5 7 23 25.2l-6.2-4.6-3.2 3.2-.6-5.6z"/><path fill="#b9dcf0" d="m13 18.2 9.6-7.6-7 8.8-2 4.4z"/></svg>
+    <span><b>Вступайте в чат Telegram</b><small>Вопросы по продуктам и сообщество селлеров/менеджеров</small></span>
+  </a>
+</div>
 <hr>
 
 <table class="up" width="100%"><tr>
@@ -76,11 +80,8 @@
 </div>
 
 <hr>
-<p><small>Прибыль = К&nbsp;перечислению &minus; логистика &minus; хранение &minus; приёмка &minus; штрафы &minus; прочие удержания &minus; себестоимость&times;(продажи&minus;возвраты) &minus; реклама &minus; налог &minus; взносы&nbsp;ИП &minus; НДС. Эквайринг показан справочно: ВБ уже вычел его из «К&nbsp;перечислению». Возмещение издержек по перевозке на доход не влияет и не вычитается. Компенсация скидки по программе лояльности не прибавляется: ВБ не включает её в «Итого к&nbsp;оплате». Реклама и хранение товаров, которых нет в отчёте, идут отдельными строками.
-Налоговая база: УСН «Доходы»/НПД — «ВБ реализовал»; УСН «Д&minus;Р»/ОСН — прибыль до налога (если &gt;0); база берётся по общему итогу, убытки одних товаров уменьшают налог остальных. Взносы&nbsp;ИП берутся за дни отчёта: на УСН «Доходы» они уменьшают налог, в «Д&minus;Р» и ОСН — налоговую базу. НДС выделяется из «ВБ реализовал» (5/105, 22/122) и в доход не входит. Маржа = прибыль / «ВБ реализовал».
-Ср.&nbsp;цена = Выручка / (продажи&minus;возвраты) — в розничных ценах продавца; возвраты дороже продаж занижают её. Выручка = выручка&nbsp;продажи (продажа, авансовая оплата, компенсация подмены, корректная продажа, частичная компенсация&nbsp;брака) &minus; выручка&nbsp;возвраты. Комиссия WB = Выручка &minus; «К&nbsp;перечислению» &minus; эквайринг + компенсации (компенсация&nbsp;ущерба&nbsp;+&nbsp;добровольная&nbsp;компенсация&nbsp;при&nbsp;возврате) + платная доставка DBS/EDBS. Валовая прибыль = «ВБ реализовал» &minus; себестоимость. ROI = прибыль / (себестоимость&nbsp;+&nbsp;реклама).
-Проценты (комиссия — доля от выручки; логистика, хранение, ДРР, себестоимость — доля от «ВБ реализовал»). Прибыль на&nbsp;ед. = прибыль / (продажи&minus;возвраты).</small></p>
-<p><small>Все файлы обрабатываются локально в браузере и никуда не отправляются. Обновление страницы стирает данные.</small></p>
+<p class="footer"><button type="button" data-guide="guide-calc">Как считаются показатели</button>
+<small>Все файлы обрабатываются локально в браузере и никуда не отправляются. Обновление страницы стирает данные.</small></p>
 
 <dialog id="guide-main" class="guide" aria-labelledby="guide-main-t">
   <div class="cap"><span id="guide-main-t">Как пользоваться</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
@@ -195,6 +196,42 @@
   </table>
   </div>
   <div class="foot"><a href="templates/sebestoimost.xlsx" download>&#11015; Скачать шаблон</a><button type="button" data-close>Закрыть</button></div>
+</dialog>
+
+<dialog id="guide-calc" class="guide" aria-labelledby="guide-calc-t">
+  <div class="cap"><span id="guide-calc-t">Как считаются показатели</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <h3>Выплата и прибыль</h3>
+  <table class="calcs">
+    <tr><th>К оплате от ВБ</th><td>К&nbsp;перечислению &minus; логистика &minus; хранение &minus; приёмка &minus; штрафы &minus; прочие удержания. Должно совпадать с «Итого к&nbsp;оплате» в кабинете.</td></tr>
+    <tr><th>Прибыль</th><td>К&nbsp;перечислению &minus; логистика &minus; хранение &minus; приёмка &minus; штрафы &minus; прочие удержания &minus; себестоимость&nbsp;&times;&nbsp;(продажи&nbsp;&minus;&nbsp;возвраты) &minus; реклама &minus; налог &minus; взносы&nbsp;ИП &minus; НДС.</td></tr>
+    <tr><th>Валовая прибыль</th><td>«ВБ реализовал» &minus; себестоимость.</td></tr>
+    <tr><th>Прибыль на ед.</th><td>Прибыль / (продажи &minus; возвраты).</td></tr>
+    <tr><th>Маржа</th><td>Прибыль / «ВБ реализовал».</td></tr>
+    <tr><th>ROI</th><td>Прибыль / (себестоимость + реклама).</td></tr>
+  </table>
+  <h3>Продажи и комиссия</h3>
+  <table class="calcs">
+    <tr><th>Выручка</th><td>Выручка продажи (продажа, авансовая оплата, компенсация подмены, корректная продажа, частичная компенсация брака) &minus; выручка возвраты.</td></tr>
+    <tr><th>Ср. цена продажи</th><td>Выручка / (продажи &minus; возвраты), в розничных ценах продавца. Возвраты дороже продаж занижают её.</td></tr>
+    <tr><th>Комиссия WB</th><td>Выручка &minus; «К&nbsp;перечислению» &minus; эквайринг + компенсации (ущерба и добровольная при возврате) + платная доставка DBS/EDBS.</td></tr>
+    <tr><th>Проценты</th><td>Комиссия&nbsp;— доля от выручки. Логистика, хранение, ДРР и себестоимость&nbsp;— доля от «ВБ реализовал».</td></tr>
+  </table>
+  <h3>Налоги</h3>
+  <table class="calcs">
+    <tr><th>Налоговая база</th><td>УСН «Доходы» и НПД&nbsp;— «ВБ реализовал». УСН «Доходы минус расходы» и ОСН&nbsp;— прибыль до налога, если она больше нуля. База берётся по общему итогу: убытки одних товаров уменьшают налог остальных.</td></tr>
+    <tr><th>Взносы ИП</th><td>Берутся за дни отчёта. На УСН «Доходы» уменьшают налог, на «Доходы минус расходы» и ОСН&nbsp;— налоговую базу.</td></tr>
+    <tr><th>НДС</th><td>Выделяется из «ВБ реализовал» (5/105, 22/122) и в доход не входит.</td></tr>
+  </table>
+  <h3>Что не входит в расчёт</h3>
+  <table class="calcs">
+    <tr><th>Эквайринг</th><td>Показан справочно: ВБ уже вычел его из «К&nbsp;перечислению».</td></tr>
+    <tr><th>Возмещение издержек по перевозке</th><td>На доход не влияет и не вычитается.</td></tr>
+    <tr><th>Компенсация скидки по программе лояльности</th><td>Не прибавляется: ВБ не включает её в «Итого к&nbsp;оплате».</td></tr>
+  </table>
+  <div class="note">Реклама и хранение товаров, которых нет в отчёте, идут в таблице отдельными строками и входят в итог.</div>
+  </div>
+  <div class="foot"><span></span><button type="button" data-close>Закрыть</button></div>
 </dialog>
 
 <dialog id="guide-adv" class="guide" aria-labelledby="guide-adv-t">

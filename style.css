@@ -8,11 +8,31 @@ body {
 
 h2 { margin: 0 0 8px; font-size: 17px; }
 
-/* шапка: логотип WBin + подпись */
-table.hdr { border-collapse: collapse; margin-bottom: 6px; }
-table.hdr td { vertical-align: middle; padding: 0 12px 0 0; }
-table.hdr h2 { margin: 0 0 2px; }
+/* шапка: логотип WBin и подпись слева, помощь и чат справа */
+.hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+.hdr h2 { margin: 0 0 2px; }
+.hdr .name { margin-right: auto; }
 .logo { height: 44px; display: block; }
+.hdr .help, .hdr .tg {
+  box-sizing: border-box;
+  height: 44px;
+  background: #f2f2ee;
+  border: 1px solid;
+  border-color: #fff #808080 #808080 #fff;
+  outline: 1px solid #999;
+}
+.hdr .help { padding: 0 14px; }
+.hdr .help b { color: #00c; font-size: 15px; margin-right: 3px; }
+.hdr .tg { display: flex; align-items: center; gap: 9px; padding: 0 12px 0 5px; color: #000; text-decoration: none; }
+.hdr .tg svg { flex: none; }
+.hdr .tg b { display: block; color: #00c; text-decoration: underline; }
+.hdr .tg small { display: block; font-size: 11px; }
+.hdr .help:hover, .hdr .tg:hover { background: #ddd; }
+.hdr .help:active, .hdr .tg:active { border-color: #808080 #fff #fff #808080; }
+@media (max-width: 480px) {
+  .hdr .name { flex: 1; }
+  .hdr .tg, .hdr .help { height: auto; min-height: 44px; width: calc(100vw - 32px); }
+}
 hr { border: 0; border-top: 1px solid #999; }
 
 a { color: #00c; }
@@ -145,3 +165,12 @@ table.xl tr:first-child td, table.xl td:first-child { background: #e8e6df; color
 #ins-fields { padding-left: 20px; }
 .steps ul { margin: 6px 0; padding-left: 20px; }
 #empty ol { margin: 8px 0; padding-left: 24px; line-height: 1.7; }
+
+/* подвал и окно с формулами */
+.footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.guide h3 { margin: 14px 0 6px; font-size: 13px; }
+.guide h3:first-child { margin-top: 0; }
+.guide .calcs + .note { margin: 14px 0 0; }
+table.calcs { border-collapse: collapse; width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
+table.calcs th, table.calcs td { border: 1px solid #bbb; padding: 6px 10px; vertical-align: top; text-align: left; }
+table.calcs th { width: 28%; box-sizing: border-box; background: #f2f2ee; }
