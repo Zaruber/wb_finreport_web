@@ -43,7 +43,8 @@ const HEADERS = {
   "сумма, удержанная за начисленные баллы": "loy_points",
   "сумма удержанная за начисленные баллы": "loy_points",
   "сумма баллов, удержанных": "loy_points",
-  "компенсация скидки по программе лояльности": "loy_comp",
+  // «Компенсация скидки по программе лояльности» не читаем: справка ВБ велит её прибавлять,
+  // но в «Итого к оплате» кабинета и в выплату она не входит (сверено на 14 отчётах, декабрь 2026)
   "виды логистики": "vid",  // «Виды логистики, штрафов и корректировок ВВ» — расшифровка удержаний
   "виды доставок": "vid",  // формат конца 2026: «Виды доставок, штрафов и корректировок ВВ»
 };
@@ -111,13 +112,22 @@ function taxRate() {
   return parseFloat(c);
 }
 
+function blankArt() {
+  return { supplier_art: "", qty_sold: 0, qty_ret: 0, sold: 0, revenue: 0, pay: 0, acquiring: 0,
+           comp: 0, logistics: 0, fines: 0, storage: 0, acceptance: 0, other: 0 };
+}
+
 function artEntry(nm) {
   if (!ART[nm]) {
-    ART[nm] = { supplier_art: "", qty_sold: 0, qty_ret: 0, sold: 0, revenue: 0, pay: 0, acquiring: 0,
-                loy_comp: 0, comp: 0, logistics: 0, fines: 0, storage: 0, acceptance: 0, other: 0 };
+    ART[nm] = blankArt();
     OTHER[nm] = {};
   }
   return ART[nm];
+}
+
+// Товар есть только в файле рекламы или хранения: расход настоящий, в итог он должен попасть
+function artOrBlank(nm) {
+  return ART[nm] || { ...blankArt(), supplier_art: "нет в отчёте" };
 }
 
 // Обоснования для оплаты, входящие в выручку
@@ -156,12 +166,12 @@ function parseReport(rows) {
     // Выручка: «Цена розничная с учетом согласованной скидки», только пары Тип документа × Обоснование как в GSheets
     if (docType === "продажа" && SALE_OPLATA.has(oplata)) a.revenue += num(g("retail"));
     else if (docType === "возврат" && RET_OPLATA.has(oplata)) a.revenue -= num(g("retail"));
-    if (isComp) a.comp += sign * num(g("pay"));  // ponytail: компенсации = «К перечислению» этих строк; поменять на Пр, если сверка с GSheets разойдётся
+    // платная доставка DBS/EDBS — тоже выплата вне выручки от товара, иначе комиссия уходит в минус
+    if (isComp || oplata === "услуга платной доставки") a.comp += sign * num(g("pay"));  // ponytail: компенсации = «К перечислению» этих строк; поменять на Пр, если сверка с GSheets разойдётся
     a.logistics += num(g("logistics"));
     // эквайринг как в GSheets: только (Продажа, Продажа) минус (Возврат, Возврат)
     if (docType === "продажа" && oplata === "продажа") a.acquiring += num(g("acquiring"));
     else if (docType === "возврат" && oplata === "возврат") a.acquiring -= num(g("acquiring"));
-    a.loy_comp += num(g("loy_comp"));  // компенсация скидки ПЛ — не продажа, но увеличивает «К перечислению»
     a.fines += num(g("fines"));
     a.storage += num(g("storage"));
     a.acceptance += num(g("acceptance"));
@@ -179,7 +189,6 @@ function parseReport(rows) {
     oth("Вывести сейчас", num(g("early")));
     oth("Участие в программе лояльности", sign * num(g("loy_cost")));
     oth("Баллы программы лояльности", sign * num(g("loy_points")));
-    oth("Компенсация скидки ПЛ", -num(g("loy_comp")));
   }
 }
 
@@ -212,9 +221,9 @@ function compute(oFlag, tFlag) {
   const RATIO = new Set(["Ср. цена продажи", "Комиссия WB, %", "Логистика, %", "Хранение, %",
                          "ДРР, %", "Себестоимость, %", "Прибыль на ед.", "Маржа, %", "ROI, %"]);
   const rows = [], total = {};
-  const nms = Object.keys(ART).sort((x, y) => ART[y].pay - ART[x].pay);
-  for (const nm of nms) {
-    const a = ART[nm];
+  const nms = [...new Set([...Object.keys(ART), ...[ADV, STORAGE].flatMap(m => Object.keys(m).filter(k => m[k]))])];
+  const calc = nms.map(nm => {
+    const a = artOrBlank(nm);
     const s = SIM[nm] || {};  // симулятор: заданные поля подменяют факт
     const qtyNet = a.qty_sold - a.qty_ret;
     // новая цена (розничная, за шт) масштабирует оборот, выручку и эквайринг; ponytail: спрос в штуках не моделируем
@@ -229,11 +238,19 @@ function compute(oFlag, tFlag) {
     const storage = s.storage ?? (Object.keys(STORAGE).length ? (STORAGE[nm] || 0) : a.storage);
     let other = a.other;
     if (SKIP)
-      for (const [t, v] of Object.entries(OTHER[nm])) if (isPromo(t)) other -= v;
+      for (const [t, v] of Object.entries(OTHER[nm] || {})) if (isPromo(t)) other -= v;
     // эквайринг не вычитаем: ВБ уже учёл его в «К перечислению»
     const pre = pay - logistics - storage - a.acceptance - a.fines - other - cogs - adv;
     // налоговая база упрощённо — выручка (УСН Доходы/НПД) либо прибыль до налога (Д−Р/ОСН), без НДС и нюансов
-    const base = rate !== null ? Math.max(INCOME_MODES.includes(TAX.mode) ? sold : pre, 0) : 0;
+    const rawBase = INCOME_MODES.includes(TAX.mode) ? sold : pre;
+    return { nm, a, qtyNet, sold, revenue, acq, comm, pay, logistics, cogs, adv, storage, other, pre, rawBase };
+  });
+  calc.sort((x, y) => y.a.pay - x.a.pay);
+  // налог считается от общего итога: минусы одних товаров уменьшают базу остальных пропорционально
+  const plus = calc.reduce((t, c) => t + Math.max(c.rawBase, 0), 0);
+  const baseK = plus ? Math.max(calc.reduce((t, c) => t + c.rawBase, 0), 0) / plus : 0;
+  for (const { nm, a, qtyNet, sold, revenue, acq, comm, pay, logistics, cogs, adv, storage, other, pre, rawBase } of calc) {
+    const base = rate !== null ? Math.max(rawBase, 0) * baseK : 0;
     const tax = base * (rate || 0) / 100;
     const profit = pre - tax;
     const pct = v => sold ? v / sold * 100 : null;
@@ -242,7 +259,7 @@ function compute(oFlag, tFlag) {
     let vals = [a.qty_sold, a.qty_ret, sold, revenue, qtyNet ? revenue / qtyNet : null,
                 comm, commPct, pay, acq,
                 logistics, pct(logistics), storage, pct(storage), a.acceptance, a.fines, other,
-                ...types.map(t => OTHER[nm][t] || 0), adv, pct(adv), cogs, pct(cogs)];
+                ...types.map(t => (OTHER[nm] || {})[t] || 0), adv, pct(adv), cogs, pct(cogs)];
     if (rate !== null) vals = vals.concat([tax], tFlag ? [base, rate] : []);
     vals.push(sold - cogs, profit,
               qtyNet ? profit / qtyNet : null,
@@ -313,8 +330,7 @@ function colDefs(cols) {
 }
 
 function openSim(nm) {
-  const a = ART[nm];
-  if (!a) return;
+  const a = artOrBlank(nm);
   const f = $("simform");
   f.nm.value = nm;
   $("sim-title").textContent = nm + (a.supplier_art ? " · " + a.supplier_art : "");
@@ -332,8 +348,23 @@ function openSim(nm) {
   $("simdlg").showModal();
 }
 
+// Продвижение вычитается ровно один раз: либо из отчёта, либо из файла рекламы
+function promoWarning() {
+  let sum = 0;
+  for (const d of Object.values(OTHER))
+    for (const [t, v] of Object.entries(d)) if (isPromo(t)) sum += v;
+  if (!fmt(sum)) return "";
+  const hasAdv = Object.keys(ADV).length > 0;
+  if (SKIP && !hasAdv)
+    return `Галочка стоит, а файл рекламы не загружен: ${fmt(sum)} ₽ на продвижение не вычтены из прибыли.`;
+  if (!SKIP && hasAdv)
+    return `Загружен файл рекламы, а галочка снята: ${fmt(sum)} ₽ на продвижение из отчёта вычитаются вдобавок к нему.`;
+  return "";
+}
+
 function render() {
   const has = Object.keys(ART).length > 0;
+  $("promo-warn").textContent = promoWarning();
   $("grid").hidden = !has;
   $("toolbar").hidden = !has;
   $("empty").hidden = has;
@@ -471,6 +502,7 @@ onFile("f-report", rows => {
 });
 
 onFile("f-cost", rows => {
+  for (const k of Object.keys(COST)) delete COST[k];  // новый файл заменяет прежний, как у рекламы
   const { items, bad } = readAmounts(rows, 0, 1);
   for (const [nm, v] of items) if (v) COST[nm] = v;
   showLoaded("s-cost", Object.keys(COST).length, bad);
