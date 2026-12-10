@@ -33,7 +33,10 @@ table.up b { display: block; margin-bottom: 6px; }
 table.up input[type=file] { margin: 3px 0; max-width: 100%; }
 table.up label { display: block; margin-top: 6px; }
 .status { color: #060; }
-.hint { display: block; width: 300px; max-width: 100%; margin: 6px 0 3px; border: 1px solid #999; }
+.warn-text { color: #b00020; }
+table.up .tools { margin: 8px 0 0; }
+table.up .tools a { margin-left: 4px; white-space: nowrap; }
+table.up .tools a:first-child { margin-left: 0; }
 
 input, select, button {
   font: 12px Verdana, Geneva, sans-serif;
@@ -74,3 +77,45 @@ dialog label { display: inline; }
 #grid .ag-row.sim-row { background-color: #fff3c4; }
 table.sim td { padding: 2px 6px; }
 #grid .ag-cell { line-height: 24px; }
+
+/* окна-инструкции: как формы в старой 1С — серый заголовок, крестик, шаги таблицей */
+dialog.guide {
+  width: 760px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 48px);
+  box-sizing: border-box;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #666;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, .25);
+  overflow: hidden;
+}
+dialog.guide[open] { display: flex; flex-direction: column; }
+.guide .cap, .guide .foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #d4d0c8;
+  padding: 5px 6px 5px 10px;
+}
+.guide .cap { border-bottom: 1px solid #999; font-weight: bold; }
+.guide .cap button { padding: 1px 6px; line-height: 16px; }
+.guide .foot { border-top: 1px solid #999; padding: 7px 10px; }
+.guide .body { overflow-y: auto; padding: 12px; outline: 0; line-height: 1.5; }
+.guide .warn, .guide .note { border: 1px solid #c9a400; background: #fff3c4; padding: 8px 10px; margin-bottom: 12px; }
+.guide .note { border-color: #999; background: #f2f2ee; }
+.guide .warn > b { display: block; color: #b00020; }
+.guide .warn label { display: block; margin-top: 8px; padding-top: 6px; border-top: 1px dotted #c9a400; font-weight: bold; }
+.guide .warn label small { font-weight: normal; }
+table.steps { border-collapse: collapse; width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
+table.steps > tbody > tr > th, table.steps > tbody > tr > td { border: 1px solid #bbb; padding: 8px 10px; vertical-align: top; }
+table.steps > tbody > tr > th { width: 28px; background: #f2f2ee; text-align: center; }
+table.steps tr.sub > th { font-weight: normal; }
+table.steps tr.sub > td { background: #fafaf6; padding-left: 22px; }
+.steps img { display: block; max-width: 100%; height: auto; box-sizing: border-box; border: 1px solid #999; margin: 8px 0 3px; }
+.steps small { display: block; }
+table.xl { border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+table.xl td, table.xl th { border: 1px solid #bbb; padding: 2px 12px; text-align: left; background: #fff; }
+table.xl tr:first-child td, table.xl td:first-child { background: #e8e6df; color: #555; text-align: center; padding: 2px 8px; }

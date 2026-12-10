@@ -35,18 +35,19 @@
   <b>2. Себестоимость</b> <small>(Артикул ВБ | Себестоимость)</small><br>
   <input type="file" id="f-cost" accept=".xlsx,.csv,.tsv,.txt"><br>
   <span class="status" id="s-cost"></span>
+  <p class="tools"><a href="templates/sebestoimost.xlsx" download>&#11015; Скачать шаблон</a></p>
 </td>
 <td>
   <b>3. Реклама</b> <small>(ID РК | Артикул ВБ | Затраты)</small><br>
   <input type="file" id="f-adv" accept=".xlsx,.csv,.tsv,.txt"><br>
   <span class="status" id="s-adv"></span>
+  <p class="tools"><button type="button" data-guide="guide-adv">Инструкция</button> <a href="templates/reklama.xlsx" download>&#11015; Скачать шаблон</a></p>
 </td>
 <td>
   <b>4. <a href="https://seller.wildberries.ru/analytics-reports/paid-storage/nomenclature-report" target="_blank" rel="noopener">Платное хранение</a></b> <small>(xlsx, лист «Детальная информация»)</small><br>
   <input type="file" id="f-storage" accept=".xlsx"><br>
   <span class="status" id="s-storage"></span>
-  <a href="https://seller.wildberries.ru/analytics-reports/paid-storage/nomenclature-report" target="_blank" rel="noopener"><img src="storage-tab.png" alt="Платное хранение → Отчёт по номенклатурам" class="hint"></a>
-  <small>Вкладка - Отчёт по номенклатурам</small>
+  <p class="tools"><button type="button" data-guide="guide-storage">Инструкция</button></p>
 </td>
 </tr></table>
 
@@ -67,6 +68,108 @@
 Ср.&nbsp;цена = Выручка / (продажи&minus;возвраты) — в розничных ценах продавца; возвраты дороже продаж занижают её. Выручка = выручка&nbsp;продажи (продажа, авансовая оплата, компенсация подмены, корректная продажа, частичная компенсация&nbsp;брака) &minus; выручка&nbsp;возвраты. Комиссия WB = Выручка &minus; «К&nbsp;перечислению» &minus; эквайринг + компенсации (компенсация&nbsp;ущерба&nbsp;+&nbsp;добровольная&nbsp;компенсация&nbsp;при&nbsp;возврате). Валовая прибыль = «ВБ реализовал» &minus; себестоимость. ROI = прибыль / (себестоимость&nbsp;+&nbsp;реклама).
 Проценты (комиссия — доля от выручки; логистика, хранение, ДРР, себестоимость — доля от «ВБ реализовал»). Прибыль на&nbsp;ед. = прибыль / (продажи&minus;возвраты).</small></p>
 <p><small>Все файлы обрабатываются локально в браузере и никуда не отправляются. Обновление страницы стирает данные.</small></p>
+
+<dialog id="guide-adv" class="guide" aria-labelledby="guide-adv-t">
+  <div class="cap"><span id="guide-adv-t">Инструкция: как получить затраты на рекламу</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="warn">
+    <b>&#9888; Учтите!</b>
+    Если вы подгружаете этот файл, проверьте, что при загрузке финотчёта стоит галочка «Не учитывать «Оказание услуг WB Продвижение» в прочих удержаниях». Иначе продвижение вычтется два раза и показатели будут ниже фактических.
+    <label><input type="checkbox" id="skip-promo-guide"> Не учитывать «Оказание услуг WB Продвижение» <small>(та же галочка, можно поставить прямо здесь)</small></label>
+  </div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      Откройте страницу статистики: <a href="https://cmp.wildberries.ru/campaigns/statistics" target="_blank" rel="noopener">cmp.wildberries.ru/campaigns/statistics</a>
+    </td></tr>
+    <tr><th>2</th><td>
+      Выставьте даты <b>по датам финотчёта</b>. К примеру, 30.11 – 05.12.
+      <a href="img/ads-1-dates.webp" target="_blank" title="Открыть крупно"><img src="img/ads-1-dates.webp" width="1272" height="290" loading="lazy" alt="Период на странице «Статистика»"></a>
+      <small>Период на странице «Статистика»</small>
+    </td></tr>
+    <tr><th>3</th><td>
+      Внизу страницы у текста «Показать записей» выставьте <b>50</b>. Если после этого у отчёта остались ещё страницы, запомните этот момент: к нему вернёмся в шаге 6.
+      <a href="img/ads-2-pages.webp" target="_blank" title="Открыть крупно"><img src="img/ads-2-pages.webp" width="680" height="200" loading="lazy" alt="Здесь страниц две, значит шаг 6 понадобится" style="width:480px"></a>
+      <small>Здесь страниц две, значит шаг 6 понадобится</small>
+    </td></tr>
+    <tr><th>4</th><td>
+      Раскройте иконку WBin в правом нижнем углу страницы и нажмите кнопку <b>АСК</b>.
+      <a href="img/ads-3-ask.webp" target="_blank" title="Открыть крупно"><img src="img/ads-3-ask.webp" width="740" height="176" loading="lazy" alt="Панель WBin, кнопка «АСК»" style="width:370px"></a>
+      <small>Панель WBin, кнопка «АСК»</small>
+    </td></tr>
+    <tr><th>5</th><td>
+      Откроется вкладка «Анализ АСК». Проверьте даты и ID рекламных кампаний.
+      <a href="img/ads-4-check.webp" target="_blank" title="Открыть крупно"><img src="img/ads-4-check.webp" width="1608" height="530" loading="lazy" alt="ID кампаний и период подставляются сами"></a>
+      <small>ID кампаний и период подставляются сами</small>
+    </td></tr>
+    <tr><th>6</th><td>
+      Была <b>одна страница</b> кампаний? Пропустите этот шаг и переходите к шагу 7.<br>Было <b>две и больше</b>? Выполните 6.1 – 6.3 для каждой следующей страницы.
+    </td></tr>
+    <tr class="sub"><th>6.1</th><td>
+      Вернитесь во вкладку <a href="https://cmp.wildberries.ru/campaigns/statistics" target="_blank" rel="noopener">cmp.wildberries.ru/campaigns/statistics</a> (она должна остаться открытой) и перейдите на страницу 2. Проверьте, что у «Показать записей» стоит 50. Нажмите на значок WBin в правом нижнем углу, затем кнопку <b>Статистика</b>.
+      <a href="img/ads-5-stats.webp" target="_blank" title="Открыть крупно"><img src="img/ads-5-stats.webp" width="740" height="176" loading="lazy" alt="Панель WBin, кнопка «Статистика»" style="width:370px"></a>
+      <small>Панель WBin, кнопка «Статистика»</small>
+    </td></tr>
+    <tr class="sub"><th>6.2</th><td>
+      В открывшейся вкладке скопируйте значения столбца <b>ID кампании</b>: выделите ячейки мышью и нажмите Ctrl+C (на Mac ⌘C).
+      <a href="img/ads-6-ids.webp" target="_blank" title="Открыть крупно"><img src="img/ads-6-ids.webp" width="1656" height="800" loading="lazy" alt="Столбец «ID кампании»"></a>
+      <small>Столбец «ID кампании»</small>
+    </td></tr>
+    <tr class="sub"><th>6.3</th><td>
+      Вернитесь во вкладку «Анализ АСК» и вставьте скопированные ID в поле <b>ID кампаний</b> после тех, что там уже есть.
+    </td></tr>
+    <tr><th>7</th><td>
+      Во вкладке «Анализ АСК» выставьте <b>Темп</b> на значение <b>Авто</b>.
+    </td></tr>
+    <tr><th>8</th><td>
+      Нажмите кнопку <b>Собрать</b> и дождитесь окончания. ВБ ограничивает частоту запросов, поэтому много кампаний собираются не сразу. Вкладку не закрывайте.
+      <a href="img/ads-7-start.webp" target="_blank" title="Открыть крупно"><img src="img/ads-7-start.webp" width="1608" height="186" loading="lazy" alt="Темп «Авто» и кнопка «Собрать»"></a>
+      <small>Темп «Авто» и кнопка «Собрать»</small>
+    </td></tr>
+    <tr><th>9</th><td>
+      Когда сбор закончится, появятся таблицы с данными. Нужна таблица <b>Итоги затрат по артикулам</b>: нажмите в ней «Копировать».
+      <a href="img/ads-8-costs.webp" target="_blank" title="Открыть крупно"><img src="img/ads-8-costs.webp" width="1608" height="818" loading="lazy" alt="Таблица «Итоги затрат по артикулам»"></a>
+      <small>Таблица «Итоги затрат по артикулам»</small>
+    </td></tr>
+    <tr><th>10</th><td>
+      Вставьте данные в <a href="templates/reklama.xlsx" download>файл-шаблон</a>, в ячейку A1, и сохраните его.
+      <table class="xl"><tr><td></td><td>A</td><td>B</td><td>C</td></tr>
+      <tr><td>1</td><th>ID РК</th><th>Артикул ВБ</th><th>Затраты</th></tr>
+      <tr><td>2</td><td>11111101</td><td>200000001</td><td>4210.5</td></tr>
+      <tr><td>3</td><td>11111101</td><td>200000002</td><td>1180.25</td></tr></table>
+    </td></tr>
+    <tr><th>11</th><td>
+      Загрузите файл в раздел «3. Реклама».
+    </td></tr>
+  </table>
+  </div>
+  <div class="foot"><a href="templates/reklama.xlsx" download>&#11015; Скачать шаблон</a><button type="button" data-close>Закрыть</button></div>
+</dialog>
+
+<dialog id="guide-storage" class="guide" aria-labelledby="guide-storage-t">
+  <div class="cap"><span id="guide-storage-t">Инструкция: как получить отчёт о платном хранении</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="note">С этим файлом хранение считается точно по каждому артикулу. Суммы из него <b>заменяют</b> хранение из финотчёта, поэтому период должен совпадать.</div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      Откройте в кабинете ВБ <a href="https://seller.wildberries.ru/analytics-reports/paid-storage/nomenclature-report" target="_blank" rel="noopener">Аналитика → Отчёты → Платное хранение</a>.
+    </td></tr>
+    <tr><th>2</th><td>
+      Перейдите на вкладку <b>Отчёт по номенклатурам</b>.
+      <a href="img/storage-1-tab.webp" target="_blank" title="Открыть крупно"><img src="img/storage-1-tab.webp" width="661" height="134" loading="lazy" alt="Вкладка - Отчёт по номенклатурам" style="width:560px"></a>
+      <small>Вкладка - Отчёт по номенклатурам</small>
+    </td></tr>
+    <tr><th>3</th><td>
+      Выставьте период <b>по датам финотчёта</b>, нажмите «Создать Excel», а когда файл будет готов, «Скачать».
+      <a href="img/storage-2-make.webp" target="_blank" title="Открыть крупно"><img src="img/storage-2-make.webp" width="1525" height="99" loading="lazy" alt="Период, «Создать Excel» и «Скачать»"></a>
+      <small>Период (даты поставьте свои), «Создать Excel» и «Скачать»</small>
+    </td></tr>
+    <tr><th>4</th><td>
+      Загрузите скачанный файл в раздел «4. Платное хранение». Менять в нём ничего не нужно: сайт сам возьмёт лист «Детальная информация».
+    </td></tr>
+  </table>
+  </div>
+  <div class="foot"><span></span><button type="button" data-close>Закрыть</button></div>
+</dialog>
 
 <dialog id="simdlg">
   <form id="simform" method="dialog">

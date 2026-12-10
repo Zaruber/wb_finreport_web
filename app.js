@@ -48,9 +48,56 @@ const HEADERS = {
   "виды доставок": "vid",  // формат конца 2026: «Виды доставок, штрафов и корректировок ВВ»
 };
 
+// «1234.56», «1234,56», «1 234,56», «1,234.56», «1.234,56», «12.50 ₽» → число; не число → NaN
+function parseNum(v) {
+  if (typeof v === "number") return v;
+  if (v instanceof Date) return NaN;
+  let s = String(v ?? "").replace(/[\s'’]/g, "").replace(/[−–]/g, "-").replace(/(₽|руб\.?|р\.?)$/i, "");
+  const dot = s.lastIndexOf("."), comma = s.lastIndexOf(",");
+  if (dot >= 0 && comma >= 0) {  // есть оба знака: дробный — последний, другой делит разряды
+    s = s.split(dot > comma ? "," : ".").join("").replace(",", ".");
+  } else {
+    const sep = dot >= 0 ? "." : ",";
+    s = s.split(sep).length > 2 ? s.split(sep).join("") : s.replace(",", ".");  // повторяется — это разряды
+  }
+  return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?%?$/i.test(s) ? parseFloat(s) : NaN;
+}
+
 function num(v) {
-  const n = parseFloat(String(v ?? "").replace(/\s/g, "").replace(/,/g, "."));
-  return isNaN(n) ? 0 : n;
+  return parseNum(v) || 0;
+}
+
+// артикул из файла пользователя: «1805264449», «1 805 264 449», «1805264449.0» → «1805264449»; не артикул → ""
+function nmKey(v) {
+  const s = String(v ?? "").replace(/\s/g, "").replace(/[.,]0+$/, "");
+  return /^\d+$/.test(s) ? s : "";
+}
+
+// Строки файла пользователя → [артикул, сумма]. Нераспознанные суммы не теряем молча, а собираем в bad.
+function readAmounts(rows, iNm, iSum, first = 0) {
+  const items = [], bad = [];
+  rows.forEach((r, i) => {
+    if (i < first || !r) return;
+    const nm = nmKey(r[iNm]), raw = r[iSum];
+    if (!nm || raw == null || String(raw).trim() === "") return;  // шапка, итоги, пустые строки
+    const v = parseNum(raw);
+    if (isNaN(v)) bad.push({ row: i + 1, date: raw instanceof Date });
+    else items.push([nm, v]);
+  });
+  return { items, bad };
+}
+
+function showLoaded(id, count, bad) {
+  const el = $(id);
+  el.textContent = `Загружено: ${count} артикулов`;
+  if (!bad.length) return;
+  const w = document.createElement("div");
+  w.className = "warn-text";
+  const list = bad.slice(0, 10).map(b => b.row).join(", ") + (bad.length > 10 ? "…" : "");
+  w.textContent = `Не прочитана сумма в строках: ${list}. ` + (bad.some(b => b.date)
+    ? "Excel превратил число с точкой в дату. Вставьте данные в файл-шаблон: там столбцы текстовые."
+    : "Там не число.");
+  el.append(w);
 }
 
 function isPromo(label) {
@@ -137,9 +184,9 @@ function parseReport(rows) {
 }
 
 // xlsx или csv → список строк-списков (первый лист)
-function readRows(file) {
+function readRows(file, cellDates = false) {
   return file.arrayBuffer().then(buf => {
-    const wb = XLSX.read(buf, { type: "array", raw: true, codepage: 65001 });
+    const wb = XLSX.read(buf, { type: "array", raw: true, codepage: 65001, cellDates });
     const ws = wb.Sheets[wb.SheetNames[0]];
     return XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true });
   });
@@ -409,11 +456,11 @@ function exportPng() {
 
 // ---------- обработчики ----------
 
-function onFile(id, handler) {
+function onFile(id, handler, cellDates) {
   $(id).addEventListener("change", e => {
     const f = e.target.files[0];
     if (!f) return;
-    readRows(f).then(handler).catch(err => alert("Ошибка: " + err.message))
+    readRows(f, cellDates).then(handler).catch(err => alert("Ошибка: " + err.message))
       .finally(() => { e.target.value = ""; render(); });
   });
 }
@@ -424,17 +471,17 @@ onFile("f-report", rows => {
 });
 
 onFile("f-cost", rows => {
-  for (const r of rows)
-    if (r && r.length >= 2 && num(r[1])) COST[String(r[0] ?? "").trim()] = num(r[1]);
-  $("s-cost").textContent = `Загружено: ${Object.keys(COST).length} артикулов`;
-});
+  const { items, bad } = readAmounts(rows, 0, 1);
+  for (const [nm, v] of items) if (v) COST[nm] = v;
+  showLoaded("s-cost", Object.keys(COST).length, bad);
+}, true);
 
 // Отчёт платного хранения: 2-й лист, заголовки во 2-й строке, сумма — «Сумма хранения, руб» по «Артикул WB»
 $("f-storage").addEventListener("change", e => {
   const f = e.target.files[0];
   if (!f) return;
   f.arrayBuffer().then(buf => {
-    const wb = XLSX.read(buf, { type: "array", raw: true, codepage: 65001 });
+    const wb = XLSX.read(buf, { type: "array", raw: true, codepage: 65001, cellDates: true });
     const ws = wb.Sheets[wb.SheetNames[1] || wb.SheetNames[0]];  // ponytail: 2-й лист «Детальная информация»
     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true });
     const head = (rows[1] || []).map(h => String(h ?? "").toLowerCase().replace(/\s+/g, ""));
@@ -442,29 +489,40 @@ $("f-storage").addEventListener("change", e => {
     const iSum = head.findIndex(h => h.startsWith("суммахранения"));
     if (iNm < 0 || iSum < 0) throw new Error("не похоже на отчёт платного хранения: нет «Артикул WB»/«Сумма хранения»");
     for (const k of Object.keys(STORAGE)) delete STORAGE[k];
-    for (const r of rows.slice(2)) {
-      const nm = String(r[iNm] ?? "").trim();
-      if (nm) STORAGE[nm] = (STORAGE[nm] || 0) + num(r[iSum]);
-    }
-    $("s-storage").textContent = `Загружено: ${Object.keys(STORAGE).length} артикулов`;
+    const { items, bad } = readAmounts(rows, iNm, iSum, 2);
+    for (const [nm, v] of items) STORAGE[nm] = (STORAGE[nm] || 0) + v;
+    showLoaded("s-storage", Object.keys(STORAGE).length, bad);
   }).catch(err => alert("Ошибка: " + err.message)).finally(() => { e.target.value = ""; render(); });
 });
 
 onFile("f-adv", rows => {
   for (const k of Object.keys(ADV)) delete ADV[k];
-  for (const r of rows)
-    if (r && r.length >= 3 && num(r[2])) {
-      const nm = String(r[1] ?? "").trim();
-      ADV[nm] = (ADV[nm] || 0) + num(r[2]);
-    }
-  $("s-adv").textContent = `Загружено: ${Object.keys(ADV).length} артикулов`;
-});
+  const { items, bad } = readAmounts(rows, 1, 2);
+  for (const [nm, v] of items) if (v) ADV[nm] = (ADV[nm] || 0) + v;
+  showLoaded("s-adv", Object.keys(ADV).length, bad);
+}, true);
 
-$("skip-promo").addEventListener("change", e => {
-  SKIP = e.target.checked;
-  localStorage.setItem("skip_promo", SKIP ? "1" : "");
-  render();
-});
+// галочка продублирована в инструкции к рекламе — держим обе в одном состоянии
+for (const id of ["skip-promo", "skip-promo-guide"])
+  $(id).addEventListener("change", e => {
+    SKIP = e.target.checked;
+    $("skip-promo").checked = $("skip-promo-guide").checked = SKIP;
+    localStorage.setItem("skip_promo", SKIP ? "1" : "");
+    render();
+  });
+
+// окна-инструкции: закрываются кнопками, Esc и щелчком мимо окна
+for (const b of document.querySelectorAll("[data-guide]"))
+  b.addEventListener("click", () => {
+    const d = $(b.dataset.guide);
+    $("skip-promo-guide").checked = SKIP;
+    d.showModal();
+    const body = d.querySelector(".body");
+    body.scrollTop = 0;
+    body.focus();
+  });
+for (const d of document.querySelectorAll("dialog.guide"))
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
 
 $("lnk-other").addEventListener("click", e => { e.preventDefault(); showOther = !showOther; render(); });
 $("lnk-tax").addEventListener("click", e => { e.preventDefault(); showTax = !showTax; render(); });
