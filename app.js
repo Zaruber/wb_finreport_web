@@ -34,15 +34,18 @@ const HEADERS = {
   "операции при приёмке": "acceptance",
   "операции на приемке": "acceptance",
   "платная приемка": "acceptance",
+  "услуга по обработке товара": "acceptance",  // формат конца 2026: так теперь называется платная приёмка
   "удержания": "deduction",
   "корректировка вознаграждения": "vv_corr",
-  "возмещение издержек": "reimb",
+  // «Возмещение издержек по перевозке/перемещению…» не читаем: по справке ВБ на доход продавца не влияет
+  "разовое изменение срока перечисления": "early",  // комиссия за «Вывести сейчас»
   "стоимость участия в программе лояльности": "loy_cost",
   "сумма, удержанная за начисленные баллы": "loy_points",
   "сумма удержанная за начисленные баллы": "loy_points",
   "сумма баллов, удержанных": "loy_points",
   "компенсация скидки по программе лояльности": "loy_comp",
   "виды логистики": "vid",  // «Виды логистики, штрафов и корректировок ВВ» — расшифровка удержаний
+  "виды доставок": "vid",  // формат конца 2026: «Виды доставок, штрафов и корректировок ВВ»
 };
 
 function num(v) {
@@ -126,9 +129,9 @@ function parseReport(rows) {
     };
     oth(vid || String(g("oplata") ?? "").trim() || "Удержания", num(g("deduction")));
     oth(vid || "Корректировка ВВ", num(g("vv_corr")));
-    oth("Возмещение издержек", num(g("reimb")));
-    oth("Участие в программе лояльности", num(g("loy_cost")));
-    oth("Баллы программы лояльности", num(g("loy_points")));
+    oth("Вывести сейчас", num(g("early")));
+    oth("Участие в программе лояльности", sign * num(g("loy_cost")));
+    oth("Баллы программы лояльности", sign * num(g("loy_points")));
     oth("Компенсация скидки ПЛ", -num(g("loy_comp")));
   }
 }
@@ -180,7 +183,8 @@ function compute(oFlag, tFlag) {
     let other = a.other;
     if (SKIP)
       for (const [t, v] of Object.entries(OTHER[nm])) if (isPromo(t)) other -= v;
-    const pre = pay - acq - logistics - storage - a.acceptance - a.fines - other - cogs - adv;
+    // эквайринг не вычитаем: ВБ уже учёл его в «К перечислению»
+    const pre = pay - logistics - storage - a.acceptance - a.fines - other - cogs - adv;
     // налоговая база упрощённо — выручка (УСН Доходы/НПД) либо прибыль до налога (Д−Р/ОСН), без НДС и нюансов
     const base = rate !== null ? Math.max(INCOME_MODES.includes(TAX.mode) ? sold : pre, 0) : 0;
     const tax = base * (rate || 0) / 100;
