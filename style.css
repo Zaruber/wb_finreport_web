@@ -33,6 +33,7 @@ table.up b { display: block; margin-bottom: 6px; }
 table.up input[type=file] { margin: 3px 0; max-width: 100%; }
 table.up label { display: block; margin-top: 6px; }
 .status { color: #060; }
+.hint { display: block; width: 300px; max-width: 100%; margin: 6px 0 3px; border: 1px solid #999; }
 
 input, select, button {
   font: 12px Verdana, Geneva, sans-serif;
