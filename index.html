@@ -25,6 +25,7 @@
   <b>1. Детализация отчёта (xlsx)</b>
   <input type="file" id="f-report" accept=".xlsx"><br>
   <span class="status" id="s-report"></span>
+  <p class="tools"><button type="button" data-guide="guide-report">Инструкция</button></p>
   <label><input type="checkbox" id="skip-promo">
   Не учитывать «Оказание услуг WB Продвижение» в прочих удержаниях</label>
   <div class="warn-text" id="promo-warn"></div>
@@ -37,7 +38,7 @@
   <b>2. Себестоимость</b> <small>(Артикул ВБ | Себестоимость)</small><br>
   <input type="file" id="f-cost" accept=".xlsx,.csv,.tsv,.txt"><br>
   <span class="status" id="s-cost"></span>
-  <p class="tools"><a href="templates/sebestoimost.xlsx" download>&#11015; Скачать шаблон</a></p>
+  <p class="tools"><button type="button" data-guide="guide-cost">Инструкция</button> <a href="templates/sebestoimost.xlsx" download>&#11015; Скачать шаблон</a></p>
 </td>
 <td>
   <b>3. Реклама</b> <small>(ID РК | Артикул ВБ | Затраты)</small><br>
@@ -87,11 +88,10 @@
   <div class="note">Обязателен только первый файл. Чем больше файлов загрузите, тем точнее прибыль. Порядок загрузки не важен, но период везде должен быть <b>один и тот же</b>.</div>
   <table class="steps">
     <tr><th>1</th><td>
-      <b>Детализация отчёта.</b> В кабинете ВБ: <a href="https://seller.wildberries.ru/suppliers-mutual-settlements/reports-implementations/reports-weekly-new" target="_blank" rel="noopener">Финансовые отчёты → Еженедельные</a>, откройте отчёт и скачайте детализацию в Excel.<br>
-      За неделю ВБ обычно делает два отчёта: «Основной» и «По выкупам». Нужны оба, а загрузить сюда можно один файл. Объединить их поможет WBin: раздел «Финотчёты», отметьте оба отчёта и нажмите «Объединить в один файл».
+      <b>Детализация отчёта.</b> За неделю ВБ обычно делает два отчёта, «Основной» и «По выкупам». Нужны оба, одним файлом. Как его получить, написано под кнопкой «Инструкция» в блоке 1.
     </td></tr>
     <tr><th>2</th><td>
-      <b>Себестоимость.</b> <a href="templates/sebestoimost.xlsx" download>Скачайте шаблон</a>, впишите артикул ВБ и себестоимость <b>в рублях за штуку</b>.
+      <b>Себестоимость.</b> Впишите в шаблон, сколько стоит вам одна штука каждого товара. Шаблон и пример лежат в блоке 2.
     </td></tr>
     <tr><th>3</th><td>
       <b>Реклама.</b> Если запускали рекламу, загрузите затраты по артикулам: как их получить, написано под кнопкой «Инструкция» в блоке 3. Если реклама оплачивалась с баланса ВБ, поставьте в блоке 1 галочку «Не учитывать «Оказание услуг WB Продвижение»», чтобы она не вычлась дважды.
@@ -116,6 +116,85 @@
   </table>
   </div>
   <div class="foot"><span></span><button type="button" data-close>Понятно</button></div>
+</dialog>
+
+<dialog id="guide-report" class="guide" aria-labelledby="guide-report-t">
+  <div class="cap"><span id="guide-report-t">Инструкция: как получить детализацию отчёта</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="note">За неделю ВБ обычно делает два отчёта: <b>«Основной»</b> (продажи в РФ и за пределами ЕАЭС) и <b>«По выкупам»</b> (продажи в ЕАЭС). Нужны оба. Проще всего соединить их в один файл через расширение <a href="https://chromewebstore.google.com/detail/wbin-%E2%80%94-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-wildberr/dkpbihfjchandhkllkmljeijnlignhpk?authuser=0&amp;hl=ru" target="_blank" rel="noopener">WBin</a>. Для FBW, FBS и других моделей всё делается одинаково.</div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      Откройте в кабинете ВБ <a href="https://seller.wildberries.ru/suppliers-mutual-settlements/reports-implementations/reports-weekly-new" target="_blank" rel="noopener">Финансовые отчёты → Отчёты реализации → Еженедельные</a>.
+    </td></tr>
+    <tr><th>2</th><td>
+      Оставаясь на этой странице, нажмите на значок WBin рядом с адресной строкой браузера и выберите <b>Фин.Отчеты</b>. Значка не видно? Он спрятан под значком-пазлом.
+      <a href="img/report-1-menu.webp" target="_blank" title="Открыть крупно"><img src="img/report-1-menu.webp" width="800" height="680" loading="lazy" alt="Меню WBin, пункт «Фин.Отчеты»" style="width:340px"></a>
+      <small>Меню WBin, пункт «Фин.Отчеты»</small>
+    </td></tr>
+    <tr><th>3</th><td>
+      Откроется страница «Финотчёты». Поставьте галочку у нужной недели: отметятся сразу оба отчёта. Затем нажмите <b>Объединить 2 в один файл</b>. Нужно несколько недель? Отметьте их все.
+      <a href="img/report-2-list.webp" target="_blank" title="Открыть крупно"><img src="img/report-2-list.webp" width="1888" height="740" loading="lazy" alt="Отмечена неделя 30 ноября – 6 декабря"></a>
+      <small>Отмечена неделя 30 ноября – 6 декабря</small>
+    </td></tr>
+    <tr><th>4</th><td>
+      Появится общая таблица. Нажмите под ней <b>Скачать отчёт</b>.
+      <a href="img/report-3-save.webp" target="_blank" title="Открыть крупно"><img src="img/report-3-save.webp" width="1672" height="872" loading="lazy" alt="Объединённый отчёт и кнопка «Скачать отчёт»"></a>
+      <small>Объединённый отчёт и кнопка «Скачать отчёт»</small>
+    </td></tr>
+    <tr><th>5</th><td>
+      Загрузите скачанный файл в раздел «1. Детализация отчёта». Сайт принимает один файл: новый заменяет прежний.
+    </td></tr>
+    <tr><th>6</th><td>
+      Сверьте <b>«К оплате от ВБ»</b> над таблицей с «К оплате» в WBin или с «Итого к оплате» в кабинете (сложите оба отчёта). Не сошлось? Проверьте, что в файл попали оба отчёта.
+      <a href="img/report-4-check.webp" target="_blank" title="Открыть крупно"><img src="img/report-4-check.webp" width="1856" height="84" loading="lazy" alt="«К оплате от ВБ» на сайте: те же 206 966,70, что и в WBin в шаге 3"></a>
+      <small>«К оплате от ВБ» на сайте: те же 206 966,70, что и в WBin в шаге 3</small>
+    </td></tr>
+    <tr><th>7</th><td>
+      <b>Галочка «Не учитывать «Оказание услуг WB Продвижение»».</b> Поставьте её, если загружаете файл рекламы в блок 3, а реклама оплачивалась с баланса ВБ. Иначе реклама вычтется дважды. Файла рекламы нет? Галочку не ставьте.
+    </td></tr>
+    <tr><th>?</th><td>
+      <b>Нет WBin?</b> Откройте каждый из двух отчётов в кабинете и скачайте детализацию в Excel. Если скачался архив, распакуйте его. Потом скопируйте строки второго отчёта без шапки и вставьте под строками первого: получится один файл.
+    </td></tr>
+  </table>
+  </div>
+  <div class="foot"><span></span><button type="button" data-close>Закрыть</button></div>
+</dialog>
+
+<dialog id="guide-cost" class="guide" aria-labelledby="guide-cost-t">
+  <div class="cap"><span id="guide-cost-t">Инструкция: как заполнить себестоимость</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="note">Себестоимость: во сколько вам обходится <b>одна штука</b> товара. Обычно сюда входят закупка, упаковка и доставка до склада.</div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      <a href="templates/sebestoimost.xlsx" download>Скачайте шаблон</a> и откройте его в Excel.
+    </td></tr>
+    <tr><th>2</th><td>
+      В столбец A впишите <b>артикул ВБ</b>. Это число из карточки товара, а не ваш артикул продавца.<br>
+      Чтобы не искать артикулы по одному, сначала загрузите отчёт в блок 1 и нажмите над таблицей «Скачать XLSX»: все они будут в первом столбце.
+    </td></tr>
+    <tr><th>3</th><td>
+      В столбец B впишите себестоимость <b>в рублях за штуку</b>. Не в процентах и не за всю партию. Копейки можно писать и через точку, и через запятую.
+      <table class="xl"><tr><td></td><td>A</td><td>B</td></tr>
+      <tr><td>1</td><th>Артикул ВБ</th><th>Себестоимость</th></tr>
+      <tr><td>2</td><td>200000001</td><td>350.50</td></tr>
+      <tr><td>3</td><td>200000002</td><td>290</td></tr></table>
+    </td></tr>
+    <tr><th>4</th><td>
+      Сохраните файл и загрузите в раздел «2. Себестоимость». Под ним появится, сколько артикулов прочитано. Если там 0, проверьте столбец A: скорее всего, в нём артикулы продавца.
+      <a href="img/cost-1-loaded.webp" target="_blank" title="Открыть крупно"><img src="img/cost-1-loaded.webp" width="598" height="260" loading="lazy" alt="Файл прочитан, в нём 5 артикулов" style="width:300px"></a>
+      <small>Файл прочитан, в нём 5 артикулов</small>
+    </td></tr>
+    <tr><th>5</th><td>
+      Найдите в таблице столбец <b>Себестоимость</b>. Если у товара с продажами там пусто, сайт считает его себестоимость нулевой, и прибыль получается <b>завышенной</b>.
+      <a href="img/cost-2-empty.webp" target="_blank" title="Открыть крупно"><img src="img/cost-2-empty.webp" width="1856" height="460" loading="lazy" alt="У артикула 200000005 себестоимость не указана"></a>
+      <small>У артикула 200000005 себестоимость не указана</small>
+    </td></tr>
+    <tr><th>6</th><td>
+      Допишите недостающее в тот же файл и загрузите его снова. Новый файл полностью заменяет прежний, поэтому держите все товары в одном.
+    </td></tr>
+  </table>
+  </div>
+  <div class="foot"><a href="templates/sebestoimost.xlsx" download>&#11015; Скачать шаблон</a><button type="button" data-close>Закрыть</button></div>
 </dialog>
 
 <dialog id="guide-adv" class="guide" aria-labelledby="guide-adv-t">
