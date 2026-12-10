@@ -119,3 +119,29 @@ table.steps tr.sub > td { background: #fafaf6; padding-left: 22px; }
 table.xl { border-collapse: collapse; margin-top: 8px; font-size: 12px; }
 table.xl td, table.xl th { border: 1px solid #bbb; padding: 2px 12px; text-align: left; background: #fff; }
 table.xl tr:first-child td, table.xl td:first-child { background: #e8e6df; color: #555; text-align: center; padding: 2px 8px; }
+
+/* расчёт над таблицей: от «К перечислению» до прибыли */
+#summary { margin: 0 0 10px; border: 1px solid #999; border-bottom: 0; }
+.calc { display: flex; flex-wrap: wrap; border-bottom: 1px solid #999; background: #f2f2ee; }
+.calc > div { padding: 5px 12px 6px; white-space: nowrap; }
+.calc small { display: block; font-size: 11px; }
+.calc .total { background: #e4efe4; font-weight: bold; }
+.calc .total small { color: #000; }
+.calc .note { margin-left: auto; color: #555; }
+.calc .neg { background: #f3d2d6; }
+
+/* окно налогов */
+#taxdlg { width: 400px; max-width: calc(100vw - 24px); box-sizing: border-box; }
+#taxdlg [hidden] { display: none; }
+#taxdlg .hint { margin: 6px 0 0; color: #555; font-size: 11px; }
+#tax-more { margin: 12px 0; border: 1px solid #999; background: #fff; }
+#tax-more > summary { padding: 5px 8px; background: #d4d0c8; cursor: pointer; font-weight: bold; }
+#tax-more > summary small { font-weight: normal; }
+#tax-more[open] > summary { border-bottom: 1px solid #999; }
+#tax-more > .hint { padding: 0 10px 8px; }
+#more-fields { padding: 10px; }
+#more-fields p { margin: 6px 0; }
+#more-fields fieldset { margin: 0 0 10px; border: 1px solid #bbb; padding: 4px 10px 8px; min-width: 0; }
+#ins-fields { padding-left: 20px; }
+.steps ul { margin: 6px 0; padding-left: 20px; }
+#empty ol { margin: 8px 0; padding-left: 24px; line-height: 1.7; }

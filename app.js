@@ -8,11 +8,15 @@ const COST = {};   // nm_id -> себестоимость за штуку
 const ADV = {};    // nm_id -> затраты на РК
 const STORAGE = {}; // nm_id -> сумма из отчёта платного хранения; если непусто — заменяет хранение из финотчёта
 const SIM = {};     // nm_id -> {price, commPct, logistics, storage, adv, cost} — симулятор «что если», только в памяти
-let TAX = { mode: "", choice: "", custom: "" };  // choice: 6/15/25/other/none
+let TAX = { mode: "", choice: "", custom: "",  // choice: 6/15/25/other/none
+            ins: false, insFix: "57390", ins1: true, emp: false, nds: "", min1: false };  // «Больше настроек»
+let PERIOD = { days: "", ndsIn: "" };  // относится к одному отчёту: не запоминаем, новая детализация сбрасывает
+let REP_DAYS = 0;  // дней в отчёте по датам строк
 let SKIP = false;  // прятать «Оказание услуг WB Продвижение» — фильтр на показе, данные не трогает
 let showOther = false, showTax = false;
 
 const INCOME_MODES = ["УСН «Доходы»", "НПД"];  // база — вся выручка; иначе — прибыль до налога
+const INS_LIMIT = 300000, INS_MAX1 = 321818;  // взносы ИП 2026: порог для 1 % и его годовой потолок
 const TAX_DEFAULTS = { "УСН «Доходы»": "6", "УСН «Доходы минус расходы»": "15", "НПД": "other", "ОСН": "25" };
 
 // префикс нормализованного заголовка -> ключ метрики
@@ -23,6 +27,7 @@ const HEADERS = {
   "обоснование для оплаты": "oplata",
   "кол-во": "qty",
   "вайлдберриз реализовал товар": "sold",
+  "дата продажи": "date",
   "цена розничная с учетом": "retail",  // «Цена розничная с учетом согласованной скидки» — база выручки
   "к перечислению продавцу": "pay",
   "услуги по доставке товара покупателю": "logistics",
@@ -112,6 +117,47 @@ function taxRate() {
   return parseFloat(c);
 }
 
+const taxIns = () => TAX.ins && TAX.mode !== "НПД";  // самозанятый ИП взносы не платит и НДС не начисляет
+const taxNds = () => TAX.mode === "НПД" ? 0 : num(TAX.nds);
+const periodDays = () => num(PERIOD.days) > 0 ? num(PERIOD.days) : REP_DAYS || 7;
+
+// «2026-11-09», «09.11.2026», число Excel → номер дня; не дата → NaN
+function dayNo(v) {
+  if (typeof v === "number") return v > 40000 && v < 60000 ? Math.floor(v) - 25569 : NaN;
+  const s = String(v ?? "").trim();
+  let m = s.match(/^(\d{4})-(\d\d)-(\d\d)/);
+  if (m) return Date.UTC(m[1], m[2] - 1, m[3]) / 864e5;
+  m = s.match(/^(\d\d)\.(\d\d)\.(\d{4})/);
+  return m ? Date.UTC(m[3], m[2] - 1, m[1]) / 864e5 : NaN;
+}
+
+// Доли строк для распределения общей суммы: по положительным весам, запасным весам, иначе поровну
+function shares(w, spare) {
+  const sum = w.reduce((t, v) => t + Math.max(v, 0), 0);
+  if (sum > 0) return w.map(v => Math.max(v, 0) / sum);
+  return spare ? shares(spare) : w.map(() => 1 / w.length);
+}
+
+// Налог, взносы и НДС считаются от общего итога отчёта. Год взносов делим на дни отчёта.
+// Упрощение: доход этого отчёта считаем типичным для года, вычет взносов — в том же отчёте.
+function taxTotals(sold, pre, rate) {
+  const income = INCOME_MODES.includes(TAX.mode), y = periodDays() / 365, v = taxNds();
+  const ndsOut = Math.max(sold, 0) * v / (100 + v);  // НДС внутри цены: 5/105, 22/122
+  const nds = Math.max(ndsOut - (v >= 10 ? num(PERIOD.ndsIn) : 0), 0);  // при 5 и 7 % вычета нет
+  const inc = sold - ndsOut, gain = pre - nds;
+  let ins = 0;
+  if (taxIns()) {
+    ins = num(TAX.insFix) * y;
+    if (TAX.ins1) ins += Math.min(Math.max((income ? inc : gain) - INS_LIMIT * y, 0) / 100, INS_MAX1 * y);
+  }
+  const base = rate === null ? 0 : Math.max(income ? inc : gain - ins, 0);
+  let tax = base * (rate || 0) / 100;
+  const cut = income ? Math.min(ins, tax * (TAX.emp ? 0.5 : 1)) : 0;  // у «Доходов» взносы уменьшают сам налог
+  tax -= cut;
+  if (rate !== null && TAX.min1 && TAX.mode === "УСН «Доходы минус расходы»") tax = Math.max(tax, Math.max(inc, 0) / 100);
+  return { nds, ins, base, tax, cut };
+}
+
 function blankArt() {
   return { supplier_art: "", qty_sold: 0, qty_ret: 0, sold: 0, revenue: 0, pay: 0, acquiring: 0,
            comp: 0, logistics: 0, fines: 0, storage: 0, acceptance: 0, other: 0 };
@@ -148,6 +194,7 @@ function parseReport(rows) {
     throw new Error("не похоже на детализацию ВБ: нет столбцов «Код номенклатуры»/«К перечислению»");
   for (const k of Object.keys(ART)) delete ART[k];
   for (const k of Object.keys(OTHER)) delete OTHER[k];
+  let dMin = Infinity, dMax = -Infinity;
   for (const r of rows.slice(1)) {
     const g = k => (k in col && col[k] < r.length) ? r[col[k]] : null;
     let nm = String(g("nm") ?? "").trim();
@@ -155,6 +202,11 @@ function parseReport(rows) {
     const a = artEntry(nm);
     if (g("supplier_art")) a.supplier_art = String(g("supplier_art"));
     const oplata = String(g("oplata") ?? "").trim().toLowerCase();
+    // штрафы и коррекции приходят со старыми датами — период по ним не считаем
+    if (["продажа", "возврат", "доставка", "логистика", "хранение"].includes(oplata)) {
+      const d = dayNo(g("date"));
+      if (d) { dMin = Math.min(dMin, d); dMax = Math.max(dMax, d); }
+    }
     const docType = String(g("doc") ?? "").trim().toLowerCase();
     const sign = docType === "возврат" ? -1 : 1;
     // Компенсации: «Компенсация ущерба» и «Добровольная компенсация при возврате» (тип документа или обоснование)
@@ -190,6 +242,8 @@ function parseReport(rows) {
     oth("Участие в программе лояльности", sign * num(g("loy_cost")));
     oth("Баллы программы лояльности", sign * num(g("loy_points")));
   }
+  REP_DAYS = dMax >= dMin ? dMax - dMin + 1 : 0;
+  PERIOD = { days: "", ndsIn: "" };
 }
 
 // xlsx или csv → список строк-списков (первый лист)
@@ -215,6 +269,8 @@ function compute(oFlag, tFlag) {
               "Прочие удержания", ...types.map(t => "↳ " + t), "Реклама", "ДРР, %",
               "Себестоимость", "Себестоимость, %"];
   if (rate !== null) cols = cols.concat(["Налог"], tFlag ? ["↳ Налоговая база", "↳ Ставка, %"] : []);
+  if (taxIns()) cols.push("Взносы ИП");
+  if (taxNds()) cols.push("НДС");
   cols = cols.concat(["Валовая прибыль", "Прибыль", "Прибыль на ед.", "Маржа, %", "ROI, %"]);
 
   // относительные метрики: в ИТОГО не суммируются, считаются от итоговых сумм
@@ -241,18 +297,18 @@ function compute(oFlag, tFlag) {
       for (const [t, v] of Object.entries(OTHER[nm] || {})) if (isPromo(t)) other -= v;
     // эквайринг не вычитаем: ВБ уже учёл его в «К перечислению»
     const pre = pay - logistics - storage - a.acceptance - a.fines - other - cogs - adv;
-    // налоговая база упрощённо — выручка (УСН Доходы/НПД) либо прибыль до налога (Д−Р/ОСН), без НДС и нюансов
-    const rawBase = INCOME_MODES.includes(TAX.mode) ? sold : pre;
-    return { nm, a, qtyNet, sold, revenue, acq, comm, pay, logistics, cogs, adv, storage, other, pre, rawBase };
+    return { nm, a, qtyNet, sold, revenue, acq, comm, pay, logistics, cogs, adv, storage, other, pre };
   });
   calc.sort((x, y) => y.a.pay - x.a.pay);
-  // налог считается от общего итога: минусы одних товаров уменьшают базу остальных пропорционально
-  const plus = calc.reduce((t, c) => t + Math.max(c.rawBase, 0), 0);
-  const baseK = plus ? Math.max(calc.reduce((t, c) => t + c.rawBase, 0), 0) / plus : 0;
-  for (const { nm, a, qtyNet, sold, revenue, acq, comm, pay, logistics, cogs, adv, storage, other, pre, rawBase } of calc) {
-    const base = rate !== null ? Math.max(rawBase, 0) * baseK : 0;
-    const tax = base * (rate || 0) / 100;
-    const profit = pre - tax;
+  // налоги считаются от общего итога и раскладываются по товарам: убытки одних уменьшают налог остальных
+  const add = k => calc.reduce((t, c) => t + c[k], 0);
+  const T = taxTotals(add("sold"), add("pre"), rate);
+  const solds = calc.map(c => c.sold), bySold = shares(solds);
+  const byBase = INCOME_MODES.includes(TAX.mode) ? bySold
+    : shares(calc.map((c, i) => c.pre - (T.nds + T.ins) * bySold[i]), solds);
+  for (const [i, { nm, a, qtyNet, sold, revenue, acq, comm, pay, logistics, cogs, adv, storage, other, pre }] of calc.entries()) {
+    const base = T.base * byBase[i], tax = T.tax * byBase[i], ins = T.ins * bySold[i], nds = T.nds * bySold[i];
+    const profit = pre - tax - ins - nds;
     const pct = v => sold ? v / sold * 100 : null;
     const commPct = revenue ? comm / revenue * 100 : null;
     // ср. цена — от выручки (розничная цена продавца), не от Пр со скидками ВБ
@@ -261,6 +317,8 @@ function compute(oFlag, tFlag) {
                 logistics, pct(logistics), storage, pct(storage), a.acceptance, a.fines, other,
                 ...types.map(t => (OTHER[nm] || {})[t] || 0), adv, pct(adv), cogs, pct(cogs)];
     if (rate !== null) vals = vals.concat([tax], tFlag ? [base, rate] : []);
+    if (taxIns()) vals.push(ins);
+    if (taxNds()) vals.push(nds);
     vals.push(sold - cogs, profit,
               qtyNet ? profit / qtyNet : null,
               pct(profit),
@@ -286,7 +344,32 @@ function compute(oFlag, tFlag) {
     c === "ROI, %" ? (tInvest ? (total["Прибыль"] || 0) / tInvest * 100 : null) :
     (total[c] || 0);
   const foot = ["ИТОГО", "", ...cols.slice(2).map(footVal)];
-  return { cols, rows, foot, rate };
+  return { cols, rows, foot, rate, T };
+}
+
+// Две строки над таблицей: сколько ВБ заплатит за отчёт и как из этого получается прибыль.
+// «К оплате» — только по детализации, чтобы сходилось с кабинетом; файлы, галочка и симулятор на неё не влияют.
+function summary({ cols, foot, rate, T }) {
+  const add = k => Object.values(ART).reduce((t, a) => t + a[k], 0);
+  const of = c => foot[cols.indexOf(c)] || 0;
+  const payout = add("pay") - add("logistics") - add("storage") - add("acceptance") - add("fines") - add("other");
+  const pay = [["К перечислению", add("pay")], ["Логистика", -add("logistics")], ["Хранение", -add("storage")],
+               ["Приёмка", -add("acceptance")], ["Штрафы", -add("fines")], ["Прочие удержания", -add("other")]];
+  const profit = of("Прибыль");
+  const own = [["К оплате от ВБ", payout], ["Себестоимость", -of("Себестоимость")], ["Реклама", -of("Реклама")]];
+  if (rate !== null) own.push(["Налог", -T.tax]);
+  if (taxIns()) own.push(["Взносы ИП", -T.ins]);
+  if (taxNds()) own.push(["НДС", -T.nds]);
+  // то, чем таблица намеренно отличается от детализации
+  let promo = 0;
+  if (SKIP) for (const d of Object.values(OTHER)) for (const [t, v] of Object.entries(d)) if (isPromo(t)) promo += v;
+  if (promo) own.push(["Продвижение: учтено в рекламе", promo]);
+  if (Object.keys(STORAGE).length && !Object.keys(SIM).length)
+    own.push(["Хранение: по файлу вместо отчёта", add("storage") - of("Хранение")]);
+  const rest = profit - own.reduce((t, x) => t + x[1], 0);
+  if (Math.abs(rest) >= 0.005) own.push(["Симуляция", rest]);
+  const keep = list => list.filter((x, i) => !i || Math.abs(x[1]) >= 0.005 || ["Себестоимость", "Реклама"].includes(x[0]));
+  return [{ items: keep(pay), total: ["К оплате от ВБ", payout], note: ["Всего удержано ВБ", add("pay") - payout] }, { items: keep(own), total: ["Прибыль", profit] }];
 }
 
 // ---------- вывод ----------
@@ -298,6 +381,39 @@ function fmt(v) {
   const s = Math.round(Math.abs(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   return (v < 0 ? "-" : "") + s;
 }
+
+function fmt2(v) {
+  return Math.abs(v).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
+function renderSummary(data) {
+  const box = $("summary");
+  box.textContent = "";
+  const cell = (sign, label, v, cls) => {
+    const d = document.createElement("div"), l = document.createElement("small"), b = document.createElement("span");
+    if (cls) d.className = cls;
+    l.textContent = label;
+    b.textContent = sign + fmt2(v);
+    d.append(l, b);
+    return d;
+  };
+  for (const { items, total, note } of summary(data)) {
+    const row = document.createElement("div");
+    row.className = "calc";
+    items.forEach(([l, v], i) => row.append(cell(i ? (v > 0 ? "+ " : "− ") : v < 0 ? "−" : "", l, v)));
+    row.append(cell(total[1] < -0.005 ? "= −" : "= ", total[0], total[1], total[1] < -0.005 ? "total neg" : "total"));
+    if (note) row.append(cell(note[1] < -0.005 ? "−" : "", note[0], note[1], "note"));
+    box.append(row);
+  }
+}
+
+const COL_HINTS = {
+  "К перечислению": "За товар после комиссии ВБ, но до логистики, хранения, приёмки, штрафов и удержаний. На счёт придёт «К оплате» — расчёт над таблицей.",
+  "Приёмка": "Платная приёмка и «Услуга по обработке товара», в том числе по FBS.",
+  "Эквайринг": "Справочно: ВБ уже вычел его из «К перечислению».",
+  "Налог": "От общего итога отчёта. На УСН «Доходы» показан уже после уменьшения на взносы ИП.",
+  "Взносы ИП": "Доля годовых взносов за дни отчёта, разложена по товарам пропорционально продажам.",
+};
 
 const gridApi = agGrid.createGrid($("grid"), {
   columnDefs: [],
@@ -314,7 +430,8 @@ function colDefs(cols) {
     const d = { headerName: c, colId: "c" + i, valueGetter: p => p.data[i] };
     if (i < 2) { d.width = i ? 130 : 120; d.pinned = "left"; return d; }
     d.type = "rightAligned";
-    d.width = c.startsWith("↳") ? 130 : 105;
+    d.width = c.startsWith("↳") || c === "К перечислению" || c === "Прочие удержания" ? 130 : 105;
+    d.headerTooltip = COL_HINTS[c] || c;
     if (c === "К перечислению") d.sort = "desc";
     if (c.startsWith("↳ Ставка")) d.valueFormatter = p => p.value == null ? "" : String(p.value);
     else if (c.endsWith("%")) d.valueFormatter = p => p.value == null ? "" : p.value.toFixed(1);
@@ -362,11 +479,16 @@ function promoWarning() {
   return "";
 }
 
+function taxExtras() {
+  return (taxIns() ? " + взносы ИП" : "") + (taxNds() ? ` + НДС ${taxNds()}%` : "");
+}
+
 function render() {
   const has = Object.keys(ART).length > 0;
   $("promo-warn").textContent = promoWarning();
   $("grid").hidden = !has;
   $("toolbar").hidden = !has;
+  $("summary").hidden = !has;
   $("empty").hidden = has;
   const rate = taxRate();
   $("tax-toggle").hidden = rate === null;
@@ -374,9 +496,11 @@ function render() {
   $("lnk-other").textContent = showOther ? "[свернуть]" : "[раскрыть]";
   $("lnk-tax").textContent = showTax ? "[свернуть]" : "[раскрыть]";
   $("tax-now").textContent = TAX.mode
-    ? `Сейчас: ${TAX.mode}, ${rate !== null ? rate + "%" : "не учитывается"}` : "";
+    ? `Сейчас: ${TAX.mode}, ${rate !== null ? rate + "%" : "налог не учитывается"}${taxExtras()}` : "";
   if (!has) return;
-  const { cols, rows, foot } = compute(showOther, showTax);
+  const data = compute(showOther, showTax);
+  const { cols, rows, foot } = data;
+  renderSummary(data);
   // мало строк — таблица по содержимому, много — фиксированная высота с виртуализацией
   gridApi.setGridOption("domLayout", rows.length <= 25 ? "autoHeight" : "normal");
   $("grid").style.height = rows.length <= 25 ? "auto" : "65vh";
@@ -577,21 +701,61 @@ $("lnk-sim-reset").addEventListener("click", e => {
   render();
 });
 
-// модалка налогов
+// модалка налогов: поля зависят от режима, лишние прячем
+function readTaxForm() {
+  const f = $("taxform");
+  return {
+    tax: { mode: f.mode.value, choice: f.rate.value, custom: f.custom.value, ins: f.ins.checked, insFix: f.insFix.value,
+           ins1: f.ins1.checked, emp: f.emp.checked, nds: f.nds.value, min1: f.min1.checked },
+    period: { days: f.days.value.trim(), ndsIn: f.ndsIn.value.trim() },
+  };
+}
+
+function syncTaxForm() {
+  const { tax, period } = readTaxForm(), keep = [TAX, PERIOD];
+  const npd = tax.mode === "НПД", income = INCOME_MODES.includes(tax.mode);
+  $("osn-note").hidden = tax.mode !== "ОСН";
+  $("npd-note").hidden = !npd;
+  $("more-fields").hidden = npd;
+  $("ins-fields").hidden = !tax.ins;
+  $("emp-row").hidden = !income;
+  $("nds-in-row").hidden = num(tax.nds) < 10;
+  $("min1-row").hidden = tax.mode !== "УСН «Доходы минус расходы»";
+  $("taxform").days.placeholder = REP_DAYS || 7;
+  // пример считаем той же функцией, что и таблицу
+  TAX = tax; PERIOD = period;
+  const on = taxExtras().replace(/^ \+ /, "");
+  $("more-on").textContent = on ? "включено: " + on : "";
+  const fix = taxIns() ? num(TAX.insFix) * periodDays() / 365 : 0;
+  $("ins-now").textContent = fix ? `Фиксированная часть за ${periodDays()} дн.: ${fmt2(fix)} ₽` : "";
+  [TAX, PERIOD] = keep;
+}
+
 $("btn-tax").addEventListener("click", () => {
   const f = $("taxform");
   f.mode.value = TAX.mode || "УСН «Доходы»";
   f.rate.value = TAX.choice || "6";
   f.custom.value = TAX.custom;
+  for (const k of ["ins", "ins1", "emp", "min1"]) f[k].checked = !!TAX[k];
+  f.insFix.value = TAX.insFix;
+  f.nds.value = TAX.nds;
+  f.days.value = PERIOD.days;
+  f.ndsIn.value = PERIOD.ndsIn;
+  $("tax-more").open = false;
+  syncTaxForm();
   $("taxdlg").showModal();
 });
 $("btn-tax-cancel").addEventListener("click", () => $("taxdlg").close());
 $("taxmode").addEventListener("change", e => {
   $("taxform").rate.value = TAX_DEFAULTS[e.target.value];
 });
+$("taxcustom").addEventListener("input", () => { $("taxform").rate.value = "other"; });
+$("taxform").addEventListener("input", syncTaxForm);
+$("taxform").addEventListener("change", syncTaxForm);
 $("taxform").addEventListener("submit", () => {
-  const f = $("taxform");
-  TAX = { mode: f.mode.value, choice: f.rate.value, custom: f.custom.value };
+  const v = readTaxForm();
+  TAX = v.tax;
+  PERIOD = v.period;
   localStorage.setItem("tax", JSON.stringify(TAX));
   render();
 });

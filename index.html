@@ -6,7 +6,7 @@
 <title>Финотчёт ВБ — разрез по артикулам</title>
 <link rel="stylesheet" href="lib/ag-grid.css">
 <link rel="stylesheet" href="lib/ag-theme-balham.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2026121002">
 </head>
 <body>
 
@@ -16,6 +16,7 @@
   <h2>Финотчёт</h2>
   <small>продукт экосистемы <a href="https://chromewebstore.google.com/detail/wbin-%E2%80%94-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-wildberr/dkpbihfjchandhkllkmljeijnlignhpk?authuser=0&amp;hl=ru">WBin — аналитика Wildberries</a></small>
 </td>
+<td><button type="button" data-guide="guide-main">Как пользоваться</button></td>
 </tr></table>
 <hr>
 
@@ -60,15 +61,62 @@
   <span id="sim-note" hidden>&nbsp;|&nbsp; <b>⚙ симуляция активна</b> <a href="#" id="lnk-sim-reset">[сбросить всё]</a></span>
 </p>
 
+<div id="summary" hidden></div>
+
 <div id="grid" class="ag-theme-balham" hidden></div>
-<p id="empty"><i>Загрузите детализацию еженедельного отчёта.</i></p>
+<div id="empty">
+  <p><b>С чего начать</b></p>
+  <ol>
+    <li>Загрузите детализацию еженедельного отчёта ВБ в блок 1. Этого уже хватит, чтобы увидеть сумму «К оплате».</li>
+    <li>Добавьте себестоимость и рекламу, чтобы увидеть прибыль.</li>
+    <li>Нажмите «Настроить налоги» и выберите свой режим.</li>
+  </ol>
+  <p><button type="button" data-guide="guide-main">Подробная инструкция</button></p>
+</div>
 
 <hr>
-<p><small>Прибыль = К&nbsp;перечислению &minus; логистика &minus; хранение &minus; приёмка &minus; штрафы &minus; прочие удержания &minus; себестоимость&times;(продажи&minus;возвраты) &minus; реклама &minus; налог. Эквайринг показан справочно: ВБ уже вычел его из «К&nbsp;перечислению». Возмещение издержек по перевозке на доход не влияет и не вычитается. Компенсация скидки по программе лояльности не прибавляется: ВБ не включает её в «Итого к&nbsp;оплате». Реклама и хранение товаров, которых нет в отчёте, идут отдельными строками.
-Налоговая база: УСН «Доходы»/НПД — «ВБ реализовал»; УСН «Д&minus;Р»/ОСН — прибыль до налога (если &gt;0); база берётся по общему итогу, убытки одних товаров уменьшают налог остальных. Маржа = прибыль / «ВБ реализовал».
+<p><small>Прибыль = К&nbsp;перечислению &minus; логистика &minus; хранение &minus; приёмка &minus; штрафы &minus; прочие удержания &minus; себестоимость&times;(продажи&minus;возвраты) &minus; реклама &minus; налог &minus; взносы&nbsp;ИП &minus; НДС. Эквайринг показан справочно: ВБ уже вычел его из «К&nbsp;перечислению». Возмещение издержек по перевозке на доход не влияет и не вычитается. Компенсация скидки по программе лояльности не прибавляется: ВБ не включает её в «Итого к&nbsp;оплате». Реклама и хранение товаров, которых нет в отчёте, идут отдельными строками.
+Налоговая база: УСН «Доходы»/НПД — «ВБ реализовал»; УСН «Д&minus;Р»/ОСН — прибыль до налога (если &gt;0); база берётся по общему итогу, убытки одних товаров уменьшают налог остальных. Взносы&nbsp;ИП берутся за дни отчёта: на УСН «Доходы» они уменьшают налог, в «Д&minus;Р» и ОСН — налоговую базу. НДС выделяется из «ВБ реализовал» (5/105, 22/122) и в доход не входит. Маржа = прибыль / «ВБ реализовал».
 Ср.&nbsp;цена = Выручка / (продажи&minus;возвраты) — в розничных ценах продавца; возвраты дороже продаж занижают её. Выручка = выручка&nbsp;продажи (продажа, авансовая оплата, компенсация подмены, корректная продажа, частичная компенсация&nbsp;брака) &minus; выручка&nbsp;возвраты. Комиссия WB = Выручка &minus; «К&nbsp;перечислению» &minus; эквайринг + компенсации (компенсация&nbsp;ущерба&nbsp;+&nbsp;добровольная&nbsp;компенсация&nbsp;при&nbsp;возврате) + платная доставка DBS/EDBS. Валовая прибыль = «ВБ реализовал» &minus; себестоимость. ROI = прибыль / (себестоимость&nbsp;+&nbsp;реклама).
 Проценты (комиссия — доля от выручки; логистика, хранение, ДРР, себестоимость — доля от «ВБ реализовал»). Прибыль на&nbsp;ед. = прибыль / (продажи&minus;возвраты).</small></p>
 <p><small>Все файлы обрабатываются локально в браузере и никуда не отправляются. Обновление страницы стирает данные.</small></p>
+
+<dialog id="guide-main" class="guide" aria-labelledby="guide-main-t">
+  <div class="cap"><span id="guide-main-t">Как пользоваться</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="note">Обязателен только первый файл. Чем больше файлов загрузите, тем точнее прибыль. Порядок загрузки не важен, но период везде должен быть <b>один и тот же</b>.</div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      <b>Детализация отчёта.</b> В кабинете ВБ: <a href="https://seller.wildberries.ru/suppliers-mutual-settlements/reports-implementations/reports-weekly-new" target="_blank" rel="noopener">Финансовые отчёты → Еженедельные</a>, откройте отчёт и скачайте детализацию в Excel.<br>
+      За неделю ВБ обычно делает два отчёта: «Основной» и «По выкупам». Нужны оба, а загрузить сюда можно один файл. Объединить их поможет WBin: раздел «Финотчёты», отметьте оба отчёта и нажмите «Объединить в один файл».
+    </td></tr>
+    <tr><th>2</th><td>
+      <b>Себестоимость.</b> <a href="templates/sebestoimost.xlsx" download>Скачайте шаблон</a>, впишите артикул ВБ и себестоимость <b>в рублях за штуку</b>.
+    </td></tr>
+    <tr><th>3</th><td>
+      <b>Реклама.</b> Если запускали рекламу, загрузите затраты по артикулам: как их получить, написано под кнопкой «Инструкция» в блоке 3. Если реклама оплачивалась с баланса ВБ, поставьте в блоке 1 галочку «Не учитывать «Оказание услуг WB Продвижение»», чтобы она не вычлась дважды.
+    </td></tr>
+    <tr><th>4</th><td>
+      <b>Платное хранение.</b> Нужно, если товар лежит на складах ВБ. Работаете только по FBS? Обычно этот шаг можно пропустить.
+    </td></tr>
+    <tr><th>5</th><td>
+      <b>Налоги.</b> Кнопка «Настроить налоги» в блоке 1: выберите режим и ставку. Страховые взносы и НДС спрятаны в плашке «Больше настроек».
+    </td></tr>
+    <tr><th>6</th><td>
+      <b>Смотрите результат над таблицей.</b> Вручную считать ничего не нужно:
+      <ul>
+        <li>верхняя строка показывает, что удержал ВБ и сколько придёт на счёт. Сверьте <b>«К оплате от ВБ»</b> с «Итого к оплате» в кабинете;</li>
+        <li>нижняя строка вычитает ваши расходы, в конце <b>«Прибыль»</b>.</li>
+      </ul>
+      Ниже то же самое по каждому артикулу. Таблицу можно прокрутить вправо и скачать в Excel.
+    </td></tr>
+    <tr><th>&#9881;</th><td>
+      <b>Хотите примерить другую цену или рекламу?</b> Нажмите шестерёнку слева от артикула: прибыль пересчитается, файлы не изменятся.
+    </td></tr>
+  </table>
+  </div>
+  <div class="foot"><span></span><button type="button" data-close>Понятно</button></div>
+</dialog>
 
 <dialog id="guide-adv" class="guide" aria-labelledby="guide-adv-t">
   <div class="cap"><span id="guide-adv-t">Инструкция: как получить затраты на рекламу</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
@@ -206,7 +254,38 @@
     <label><input type="radio" name="rate" value="25"> 25%</label><br>
     <label><input type="radio" name="rate" value="other"> Другая:</label>
     <input name="custom" id="taxcustom" size="6"><br>
-    <label><input type="radio" name="rate" value="none"> Не учитывать</label><br><br>
+    <label><input type="radio" name="rate" value="none"> Не учитывать</label>
+    <p id="osn-note" class="hint" hidden>25% — это ООО. ИП на ОСН платит НДФЛ от 13%: выберите «Другая».</p>
+    <details id="tax-more">
+      <summary>Больше настроек <small id="more-on"></small></summary>
+      <p id="npd-note" class="hint" hidden>На НПД обязательных взносов и НДС нет.</p>
+      <div id="more-fields">
+        <fieldset>
+          <legend><label><input type="checkbox" name="ins"> Страховые взносы ИП за себя</label></legend>
+          <div id="ins-fields">
+            <p><label>В год, &#8381; <input name="insFix" size="8" inputmode="decimal"></label></p>
+            <p><label><input type="checkbox" name="ins1"> и 1% с дохода свыше 300&nbsp;000&nbsp;&#8381; в год</label></p>
+            <p id="emp-row"><label><input type="checkbox" name="emp"> Есть сотрудники <small>(взносы уменьшат налог не больше чем на 50%)</small></label></p>
+            <p><label>Дней в отчёте <input name="days" size="4" inputmode="numeric"></label></p>
+            <small id="ins-now"></small>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>НДС</legend>
+          <p><select name="nds">
+            <option value="">Не плачу</option>
+            <option value="5">5%</option>
+            <option value="7">7%</option>
+            <option value="10">10%</option>
+            <option value="22">22%</option>
+          </select></p>
+          <p id="nds-in-row"><label>Входящий НДС к вычету, &#8381; <input name="ndsIn" size="8" inputmode="decimal"></label></p>
+          <small>На УСН в 2026 году НДС платят при доходе больше 20&nbsp;млн&nbsp;&#8381; в год.</small>
+        </fieldset>
+        <p id="min1-row"><label><input type="checkbox" name="min1"> Минимальный налог: не меньше 1% от дохода</label></p>
+        <small>Годовые суммы делятся на дни отчёта. Это оценка, а не расчёт для декларации.</small>
+      </div>
+    </details>
     <input type="submit" value="Сохранить">
     <button type="button" id="btn-tax-cancel">Отмена</button>
   </form>
@@ -214,6 +293,6 @@
 
 <script src="lib/xlsx.full.min.js"></script>
 <script src="lib/ag-grid-community.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2026121002"></script>
 </body>
 </html>
