@@ -29,7 +29,23 @@ h2 { margin: 0 0 8px; font-size: 17px; }
 .hdr .tg small { display: block; font-size: 11px; }
 .hdr .help:hover, .hdr .tg:hover { background: #ddd; }
 .hdr .help:active, .hdr .tg:active { border-color: #808080 #fff #fff #808080; }
+/* переключатель разделов WB | OZON | YM: бевел-кнопки, нажатая — вдавлена */
+.hdr .sec { display: flex; height: 44px; }
+.hdr .sec button {
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid;
+  border-color: #fff #808080 #808080 #fff;
+  outline: 1px solid #999;
+  margin-right: 1px;
+  font-weight: bold;
+}
+.hdr .sec button[aria-pressed="true"] { background: #fff; border-color: #808080 #fff #fff #808080; color: #00c; }
+.hdr .sec button:disabled { color: #888; font-weight: normal; cursor: default; background: #f2f2ee; }
+.hdr .sec button:disabled small { display: block; font-size: 10px; color: #888; }
 @media (max-width: 480px) {
+  .hdr .sec { width: calc(100vw - 32px); }
+  .hdr .sec button { flex: 1; padding: 0 6px; }
   .hdr .name { flex: 1; }
   .hdr .tg, .hdr .help { height: auto; min-height: 44px; width: calc(100vw - 32px); }
 }
@@ -78,7 +94,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .3); }
 dialog label { display: inline; }
 
 /* AG Grid под общий ретро-стиль */
-#grid {
+/* обе таблицы: WB (#grid) и OZON (#oz-grid) */
+.grid {
   --ag-font-family: Verdana, Geneva, sans-serif;
   --ag-font-size: 11px;
   --ag-foreground-color: #000;
@@ -92,11 +109,12 @@ dialog label { display: inline; }
   --ag-cell-horizontal-padding: 6px;
   --ag-borders: solid 1px;
 }
-#grid .ag-floating-top .ag-cell { font-weight: bold; background: #e4efe4; }
+/* итоговая строка */
+.grid .ag-floating-top .ag-cell { font-weight: bold; background: #e4efe4; }
 #grid .sim-gear { cursor: pointer; text-align: center; padding: 0; }
 #grid .ag-row.sim-row { background-color: #fff3c4; }
 table.sim td { padding: 2px 6px; }
-#grid .ag-cell { line-height: 24px; }
+.grid .ag-cell { line-height: 24px; }
 
 /* окна-инструкции: как формы в старой 1С — серый заголовок, крестик, шаги таблицей */
 dialog.guide {
@@ -141,7 +159,7 @@ table.xl td, table.xl th { border: 1px solid #bbb; padding: 2px 12px; text-align
 table.xl tr:first-child td, table.xl td:first-child { background: #e8e6df; color: #555; text-align: center; padding: 2px 8px; }
 
 /* расчёт над таблицей: от «К перечислению» до прибыли */
-#summary { margin: 0 0 10px; border: 1px solid #999; border-bottom: 0; }
+#summary, #oz-summary { margin: 0 0 10px; border: 1px solid #999; border-bottom: 0; }
 .calc { display: flex; flex-wrap: wrap; border-bottom: 1px solid #999; background: #f2f2ee; }
 .calc > div { padding: 5px 12px 6px; white-space: nowrap; }
 .calc small { display: block; font-size: 11px; }

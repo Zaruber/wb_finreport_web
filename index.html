@@ -6,7 +6,7 @@
 <title>Финотчёт ВБ — разрез по артикулам</title>
 <link rel="stylesheet" href="lib/ag-grid.css">
 <link rel="stylesheet" href="lib/ag-theme-balham.css">
-<link rel="stylesheet" href="style.css?v=2026121003">
+<link rel="stylesheet" href="style.css?v=2026121401">
 </head>
 <body>
 
@@ -16,7 +16,10 @@
   <h2>Финотчёт</h2>
   <small>продукт экосистемы <a href="https://chromewebstore.google.com/detail/wbin-%E2%80%94-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-wildberr/dkpbihfjchandhkllkmljeijnlignhpk?authuser=0&amp;hl=ru">WBin — аналитика Wildberries</a></small>
   </div>
-  <button type="button" class="help" data-guide="guide-main"><b>?</b> Как пользоваться</button>
+  <nav class="sec" aria-label="Маркетплейс">
+    <button type="button" data-sec="wb" aria-pressed="true">WB</button><button type="button" data-sec="oz" aria-pressed="false">OZON</button><button type="button" disabled title="Раздел в разработке">YM <small>в разработке</small></button>
+  </nav>
+  <button type="button" class="help" id="btn-help" data-guide="guide-main"><b>?</b> Как пользоваться</button>
   <a class="tg" href="https://t.me/+oZ8CQNJbRN1jODIx" target="_blank" rel="noopener">
     <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="geometricPrecision"><rect width="32" height="32" fill="#2a8fcb"/><path d="M31.5 0v31.5H0" fill="none" stroke="#14567f"/><path d="M.5 32V.5H32" fill="none" stroke="#8fd0f2"/><path fill="#fff" d="M5 15.6 26.5 7 23 25.2l-6.2-4.6-3.2 3.2-.6-5.6z"/><path fill="#b9dcf0" d="m13 18.2 9.6-7.6-7 8.8-2 4.4z"/></svg>
     <span><b>Вступайте в чат Telegram</b><small>Вопросы по продуктам и сообщество селлеров/менеджеров</small></span>
@@ -24,6 +27,7 @@
 </div>
 <hr>
 
+<div id="sec-wb">
 <table class="up" width="100%"><tr>
 <td>
   <b>1. Детализация отчёта (xlsx)</b>
@@ -68,7 +72,7 @@
 
 <div id="summary" hidden></div>
 
-<div id="grid" class="ag-theme-balham" hidden></div>
+<div id="grid" class="ag-theme-balham grid" hidden></div>
 <div id="empty">
   <p><b>С чего начать</b></p>
   <ol>
@@ -78,9 +82,56 @@
   </ol>
   <p><button type="button" data-guide="guide-main">Подробная инструкция</button></p>
 </div>
+</div>
+
+<div id="sec-oz" hidden>
+<table class="up" width="100%"><tr>
+<td>
+  <b>1. Отчёт по начислениям OZON (xlsx)</b>
+  <input type="file" id="oz-f-report" accept=".xlsx" multiple><br>
+  <span class="status" id="oz-s-report"></span>
+  <p class="tools"><button type="button" data-guide="guide-oz-report">Инструкция</button></p>
+  <p>
+    <button type="button" id="oz-btn-tax">Настроить налоги</button>
+    <small id="oz-tax-now"></small>
+  </p>
+</td>
+<td>
+  <b>2. Себестоимость</b> <small>(SKU или артикул | Себестоимость)</small><br>
+  <input type="file" id="oz-f-cost" accept=".xlsx,.csv,.tsv,.txt"><br>
+  <span class="status" id="oz-s-cost"></span>
+  <p class="tools"><button type="button" data-guide="guide-oz-cost">Инструкция</button> <a href="templates/oz_sebestoimost.xlsx" download>&#11015; Скачать шаблон</a></p>
+</td>
+<td>
+  <b>3. Реклама вне баланса Ozon</b> <small>(SKU или артикул | Затраты), необязательно</small><br>
+  <input type="file" id="oz-f-adv" accept=".xlsx,.csv,.tsv,.txt"><br>
+  <span class="status" id="oz-s-adv"></span>
+  <p class="tools"><button type="button" data-guide="guide-oz-adv">Инструкция</button> <a href="templates/oz_reklama.xlsx" download>&#11015; Скачать шаблон</a></p>
+</td>
+</tr></table>
+
+<p id="oz-toolbar" hidden>
+  <a href="#" id="oz-lnk-export">&#11015; Скачать XLSX</a>
+  &nbsp;|&nbsp; Прочие <a href="#" id="oz-lnk-other">[раскрыть]</a>
+  <span id="oz-tax-toggle" hidden>&nbsp;|&nbsp; Налог <a href="#" id="oz-lnk-tax">[раскрыть]</a></span>
+</p>
+
+<div id="oz-summary" hidden></div>
+
+<div id="oz-grid" class="ag-theme-balham grid" hidden></div>
+<div id="oz-empty">
+  <p><b>С чего начать</b></p>
+  <ol>
+    <li>Скачайте в кабинете OZON «Отчёт по начислениям» и загрузите его в блок 1. Этого хватит, чтобы увидеть, сколько начислено к выплате.</li>
+    <li>Добавьте себестоимость, чтобы увидеть прибыль.</li>
+    <li>Нажмите «Настроить налоги» и выберите свой режим. Настройки общие с разделом WB.</li>
+  </ol>
+  <p><button type="button" data-guide="guide-oz-main">Подробная инструкция</button></p>
+</div>
+</div>
 
 <hr>
-<p class="footer"><button type="button" data-guide="guide-calc">Как считаются показатели</button>
+<p class="footer"><button type="button" id="btn-calc" data-guide="guide-calc">Как считаются показатели</button>
 <small>Все файлы обрабатываются локально в браузере и никуда не отправляются. Обновление страницы стирает данные.</small></p>
 
 <dialog id="guide-main" class="guide" aria-labelledby="guide-main-t">
@@ -336,6 +387,150 @@
   <div class="foot"><span></span><button type="button" data-close>Закрыть</button></div>
 </dialog>
 
+<dialog id="guide-oz-main" class="guide" aria-labelledby="guide-oz-main-t">
+  <div class="cap"><span id="guide-oz-main-t">OZON: как пользоваться</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="note">Обязателен только первый файл. Период у всех файлов должен быть <b>один и тот же</b>. Налоги настраиваются так же, как в разделе WB, и настройки общие.</div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      <b>Отчёт по начислениям.</b> Скачайте его в кабинете OZON за нужный период: как это сделать, написано под кнопкой «Инструкция» в блоке 1. Можно загрузить сразу несколько файлов, если периоды не пересекаются.
+    </td></tr>
+    <tr><th>2</th><td>
+      <b>Себестоимость.</b> Впишите в шаблон, сколько стоит вам одна штука: по SKU или по артикулу продавца. Шаблон лежит в блоке 2.
+    </td></tr>
+    <tr><th>3</th><td>
+      <b>Реклама вне баланса Ozon.</b> Обычно не нужна: продвижение, оплаченное с баланса Ozon, уже есть в отчёте по начислениям. Загружайте сюда только кампании, оплаченные отдельно, например предоплатой картой.
+    </td></tr>
+    <tr><th>4</th><td>
+      <b>Налоги.</b> Кнопка «Настроить налоги» в блоке 1: выберите режим и ставку.
+    </td></tr>
+    <tr><th>5</th><td>
+      <b>Смотрите результат над таблицей.</b>
+      <ul>
+        <li>верхняя строка раскладывает начисления OZON по статьям. Сверьте <b>«Итого начислено (к выплате)»</b> с итогом за тот же период в кабинете: Финансы → Экономика магазина → Детализация начислений;</li>
+        <li>нижняя строка вычитает ваши расходы, в конце <b>«Прибыль»</b>.</li>
+      </ul>
+      Ниже то же самое по каждому SKU. Расходы без SKU (подписки, штрафы, часть хранения) идут отдельной строкой «— без SKU» и входят в итог.
+    </td></tr>
+  </table>
+  </div>
+  <div class="foot"><span></span><button type="button" data-close>Понятно</button></div>
+</dialog>
+
+<dialog id="guide-oz-report" class="guide" aria-labelledby="guide-oz-report-t">
+  <div class="cap"><span id="guide-oz-report-t">Инструкция: как получить отчёт по начислениям OZON</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="note">В отчёте каждая строка — одно начисление: продажа, вознаграждение Ozon, логистика, эквайринг, продвижение и так далее. Сумма всех строк — это то, что Ozon начислил вам за период. Работает для FBO, FBS и realFBS.</div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      Откройте в <a href="https://seller.ozon.ru/" target="_blank" rel="noopener">кабинете OZON</a> раздел «Финансы → Экономика магазина» и перейдите на вкладку <b>Детализация начислений</b>.
+    </td></tr>
+    <tr><th>2</th><td>
+      Нажмите <b>Скачать отчёт</b>, выберите <b>Отчёт по начислениям</b> и период. Возьмите тот же период, за который считаете себестоимость и рекламу, например неделю или месяц.
+    </td></tr>
+    <tr><th>3</th><td>
+      Дождитесь, когда файл xlsx сформируется, и скачайте его. Ничего в нём не меняйте.
+    </td></tr>
+    <tr><th>4</th><td>
+      Загрузите файл в блок «1. Отчёт по начислениям OZON». Под кнопкой появится, сколько начислений и SKU прочитано. Новый файл заменяет прежний. Несколько файлов выбирайте все сразу.
+    </td></tr>
+    <tr><th>5</th><td>
+      Сверьте <b>«Итого начислено (к выплате)»</b> над таблицей с итогом начислений за тот же период в кабинете. Суммы совпадают до копейки: сайт ничего не отбрасывает и не округляет.
+    </td></tr>
+  </table>
+  </div>
+  <div class="foot"><span></span><button type="button" data-close>Закрыть</button></div>
+</dialog>
+
+<dialog id="guide-oz-cost" class="guide" aria-labelledby="guide-oz-cost-t">
+  <div class="cap"><span id="guide-oz-cost-t">Инструкция: себестоимость для OZON</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="note">Себестоимость: во сколько вам обходится <b>одна штука</b> товара. Обычно это закупка, упаковка и доставка до склада.</div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      <a href="templates/oz_sebestoimost.xlsx" download>Скачайте шаблон</a> и откройте его в Excel.
+    </td></tr>
+    <tr><th>2</th><td>
+      В столбец A впишите <b>SKU</b> товара на Ozon или <b>артикул продавца</b>: подходит любой из двух. Все SKU и артикулы есть в таблице сайта после загрузки отчёта: нажмите «Скачать XLSX».
+    </td></tr>
+    <tr><th>3</th><td>
+      В столбец B впишите себестоимость <b>в рублях за штуку</b>.
+      <table class="xl"><tr><td></td><td>A</td><td>B</td></tr>
+      <tr><td>1</td><th>SKU или артикул</th><th>Себестоимость</th></tr>
+      <tr><td>2</td><td>1000000001</td><td>350.50</td></tr>
+      <tr><td>3</td><td>ART-002</td><td>290</td></tr></table>
+    </td></tr>
+    <tr><th>4</th><td>
+      Загрузите файл в блок «2. Себестоимость». Если у товара с продажами столбец «Себестоимость» в таблице пустой, прибыль по нему <b>завышена</b>: допишите его и загрузите файл снова.
+    </td></tr>
+  </table>
+  </div>
+  <div class="foot"><a href="templates/oz_sebestoimost.xlsx" download>&#11015; Скачать шаблон</a><button type="button" data-close>Закрыть</button></div>
+</dialog>
+
+<dialog id="guide-oz-adv" class="guide" aria-labelledby="guide-oz-adv-t">
+  <div class="cap"><span id="guide-oz-adv-t">Инструкция: реклама вне баланса Ozon</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="warn">
+    <b>&#9888; Учтите!</b>
+    Продвижение, списанное с баланса Ozon (оплата за клик, продвижение бренда, звёздные товары и др.), уже есть в отчёте по начислениям, в столбце «Продвижение». Если загрузить его ещё и сюда, реклама вычтется дважды.
+  </div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      Возьмите в кабинете Ozon Performance затраты по кампаниям, оплаченным <b>отдельно от баланса продавца</b>, за тот же период, что и отчёт по начислениям.
+    </td></tr>
+    <tr><th>2</th><td>
+      Вставьте их в <a href="templates/oz_reklama.xlsx" download>шаблон</a>: в A — SKU или артикул, в B — затраты в рублях. Если товар есть в нескольких кампаниях, повторите строку: суммы сложатся.
+      <table class="xl"><tr><td></td><td>A</td><td>B</td></tr>
+      <tr><td>1</td><th>SKU или артикул</th><th>Затраты</th></tr>
+      <tr><td>2</td><td>1000000001</td><td>4210.5</td></tr></table>
+    </td></tr>
+    <tr><th>3</th><td>
+      Загрузите файл в блок «3. Реклама вне баланса Ozon».
+    </td></tr>
+  </table>
+  </div>
+  <div class="foot"><a href="templates/oz_reklama.xlsx" download>&#11015; Скачать шаблон</a><button type="button" data-close>Закрыть</button></div>
+</dialog>
+
+<dialog id="guide-oz-calc" class="guide" aria-labelledby="guide-oz-calc-t">
+  <div class="cap"><span id="guide-oz-calc-t">OZON: как считаются показатели</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <h3>Выплата и прибыль</h3>
+  <table class="calcs">
+    <tr><th>Итого начислено (к выплате)</th><td>Сумма столбца «Сумма итого, руб.» по всем строкам отчёта, со знаками. Совпадает с итогом начислений в кабинете за тот же период.</td></tr>
+    <tr><th>Прибыль</th><td>Итого начислено &minus; реклама вне Ozon &minus; себестоимость&nbsp;&times;&nbsp;(продажи&nbsp;&minus;&nbsp;возвраты) &minus; налог &minus; взносы&nbsp;ИП &minus; НДС.</td></tr>
+    <tr><th>Прибыль на ед.</th><td>Прибыль / (продажи &minus; возвраты).</td></tr>
+    <tr><th>Маржа</th><td>Прибыль / выручка.</td></tr>
+    <tr><th>ROI</th><td>Прибыль / (себестоимость + продвижение + реклама вне Ozon).</td></tr>
+  </table>
+  <h3>Продажи</h3>
+  <table class="calcs">
+    <tr><th>Выручка</th><td>Начисления групп «Продажи» минус «Возвраты»: сумма реализации и доплаты Ozon к ней — баллы за скидки и программы партнёров. Это цена товара до вычета комиссии и услуг.</td></tr>
+    <tr><th>Продаж и возвратов, шт</th><td>Столбец «Количество» в строках «Сумма реализации» (или «Выручка») и «Возврат суммы реализации». Отправление на 2 шт. считается как 2.</td></tr>
+    <tr><th>Ср. цена продажи</th><td>Выручка / (продажи &minus; возвраты).</td></tr>
+  </table>
+  <h3>Статьи начислений</h3>
+  <table class="calcs">
+    <tr><th>Комиссия Ozon</th><td>«Вознаграждение за продажу» минус «Возврат вознаграждения». Процент&nbsp;— от выручки.</td></tr>
+    <tr><th>Логистика</th><td>Логистика и обратная логистика, магистраль, последняя миля, доставка до места выдачи, обработка отправлений, возвратов и невыкупов, сборка и упаковка, кросс-докинг.</td></tr>
+    <tr><th>Эквайринг</th><td>Тип «Эквайринг».</td></tr>
+    <tr><th>Хранение</th><td>Размещение товаров на складах, временное и долгосрочное размещение.</td></tr>
+    <tr><th>Продвижение</th><td>Оплата за клик, продвижение товара и бренда, звёздные товары, трафареты, закрепление отзывов, бонусы продавца. ДРР считается вместе с рекламой вне Ozon.</td></tr>
+    <tr><th>Штрафы и сборы</th><td>Превышение индекса ошибок, жалобы покупателей, отгрузка в нерекомендованный слот, сбор за увеличенное время на отгрузку.</td></tr>
+    <tr><th>Пересчёт услуг</th><td>«Пересчёт стоимости услуг» и корректировки: может быть и в плюс.</td></tr>
+    <tr><th>Прочие</th><td>Всё остальное: подписки, аналитика, бейджи и т.&nbsp;п. Раскрываются по типам кнопкой «Прочие [раскрыть]».</td></tr>
+  </table>
+  <h3>Налоги</h3>
+  <table class="calcs">
+    <tr><th>Налоговая база</th><td>УСН «Доходы» и НПД&nbsp;— выручка: цена реализации до комиссий и услуг Ozon, вместе с баллами за скидки и программами партнёров. Комиссия Ozon доход не уменьшает. УСН «Доходы минус расходы» и ОСН&nbsp;— прибыль до налога, если она больше нуля.</td></tr>
+    <tr><th>Взносы ИП и НДС</th><td>Как в разделе WB: взносы за дни отчёта, НДС выделяется из выручки.</td></tr>
+  </table>
+  <div class="note">Начисления без SKU (подписки, штрафы за индекс ошибок, часть хранения) идут в таблице строкой «— без SKU» и входят в итог. Налог, взносы и НДС считаются от общего итога и раскладываются по товарам.</div>
+  </div>
+  <div class="foot"><span></span><button type="button" data-close>Закрыть</button></div>
+</dialog>
+
 <dialog id="simdlg">
   <form id="simform" method="dialog">
     <b>Симулятор: <span id="sim-title"></span></b><br><br>
@@ -409,6 +604,7 @@
 
 <script src="lib/xlsx.full.min.js"></script>
 <script src="lib/ag-grid-community.min.js"></script>
-<script src="app.js?v=2026121002"></script>
+<script src="app.js?v=2026121401"></script>
+<script src="ozon.js?v=2026121401"></script>
 </body>
 </html>
