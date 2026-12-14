@@ -395,29 +395,29 @@ $("oz-lnk-other").addEventListener("click", e => { e.preventDefault(); ozShowOth
 $("oz-lnk-tax").addEventListener("click", e => { e.preventDefault(); ozShowTax = !ozShowTax; ozRender(); });
 $("oz-lnk-export").addEventListener("click", e => { e.preventDefault(); ozExport(); });
 
-// ---------- переключатель разделов WB | OZON ----------
+// ---------- переключатель разделов WB | OZON | YM ----------
 
 const SECTIONS = {
-  wb: { title: "Финотчёт ВБ — разрез по артикулам", help: "guide-main", calc: "guide-calc" },
-  oz: { title: "Финотчёт OZON — маржинальность по SKU", help: "guide-oz-main", calc: "guide-oz-calc" },
+  wb: { title: "Финотчёт ВБ — разрез по артикулам", help: "guide-main", calc: "guide-calc", hash: "" },
+  oz: { title: "Финотчёт OZON — маржинальность по SKU", help: "guide-oz-main", calc: "guide-oz-calc", hash: "#ozon" },
+  ym: { title: "Финотчёт Яндекс Маркет — маржинальность по SKU", help: "guide-ym-main", calc: "guide-ym-calc", hash: "#ym" },
 };
 const PERIODS = {};
+const secByHash = () => Object.keys(SECTIONS).find(k => SECTIONS[k].hash && SECTIONS[k].hash === location.hash) || "wb";
 function setSection(s) {
   if (!SECTIONS[s]) s = "wb";
   if (s !== SECTION) { PERIODS[SECTION] = PERIOD; PERIOD = PERIODS[s] || { days: "", ndsIn: "" }; }
   SECTION = s;
-  $("sec-wb").hidden = s !== "wb";
-  $("sec-oz").hidden = s !== "oz";
+  for (const k of Object.keys(SECTIONS)) $("sec-" + k).hidden = s !== k;
   for (const b of document.querySelectorAll(".sec [data-sec]")) b.setAttribute("aria-pressed", b.dataset.sec === s);
   $("btn-help").dataset.guide = SECTIONS[s].help;
   $("btn-calc").dataset.guide = SECTIONS[s].calc;
   document.title = SECTIONS[s].title;
-  if (s === "oz") ozRender(); else render();
+  if (s === "oz") ozRender(); else if (s === "ym") ymRender(); else render();
 }
 for (const b of document.querySelectorAll(".sec [data-sec]"))
   b.addEventListener("click", () => {
-    history.replaceState(null, "", b.dataset.sec === "oz" ? "#ozon" : location.pathname + location.search);
+    history.replaceState(null, "", SECTIONS[b.dataset.sec].hash || location.pathname + location.search);
     setSection(b.dataset.sec);
   });
-window.addEventListener("hashchange", () => setSection(location.hash === "#ozon" ? "oz" : "wb"));
-setSection(location.hash === "#ozon" ? "oz" : "wb");
+window.addEventListener("hashchange", () => setSection(secByHash()));

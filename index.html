@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Финотчёт WB и OZON — маржинальность по артикулам</title>
-<link rel="icon" href="logo.svg?v=2026121407" type="image/svg+xml">
-<meta name="description" content="Прибыль и маржинальность по артикулам Wildberries и OZON из финансовых отчётов. Считается в браузере, файлы никуда не отправляются.">
+<title>Финотчёт WB, OZON и Яндекс Маркет — маржинальность по артикулам</title>
+<link rel="icon" href="logo.svg?v=2026121408" type="image/svg+xml">
+<meta name="description" content="Прибыль и маржинальность по артикулам Wildberries, OZON и Яндекс Маркета из финансовых отчётов. Считается в браузере, файлы никуда не отправляются.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Финотчёт">
-<meta property="og:title" content="Финотчёт WB и OZON — маржинальность по артикулам">
-<meta property="og:description" content="Прибыль и маржинальность по артикулам Wildberries и OZON из финансовых отчётов. Считается в браузере, файлы никуда не отправляются.">
+<meta property="og:title" content="Финотчёт WB, OZON и Яндекс Маркет — маржинальность по артикулам">
+<meta property="og:description" content="Прибыль и маржинальность по артикулам Wildberries, OZON и Яндекс Маркета из финансовых отчётов. Считается в браузере, файлы никуда не отправляются.">
 <link rel="stylesheet" href="lib/ag-grid.css">
 <link rel="stylesheet" href="lib/ag-theme-balham.css">
-<link rel="stylesheet" href="style.css?v=2026121407">
+<link rel="stylesheet" href="style.css?v=2026121408">
 </head>
 <body>
 
 <div class="hdr">
   <div class="plate">
-  <a href="https://chromewebstore.google.com/detail/wbin-%E2%80%94-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-wildberr/dkpbihfjchandhkllkmljeijnlignhpk?authuser=0&amp;hl=ru"><img src="logo.svg?v=2026121407" alt="Финотчёт" class="logo"></a>
+  <a href="https://chromewebstore.google.com/detail/wbin-%E2%80%94-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-wildberr/dkpbihfjchandhkllkmljeijnlignhpk?authuser=0&amp;hl=ru"><img src="logo.svg?v=2026121408" alt="Финотчёт" class="logo"></a>
   <div class="name">
-  <h2 class="brand">Фин<i>отчёт</i><sup><b class="b-wb">WB</b><b class="b-oz">OZON</b></sup></h2>
+  <h2 class="brand">Фин<i>отчёт</i><sup><b class="b-wb">WB</b><b class="b-oz">OZON</b><b class="b-ym">YM</b></sup></h2>
   <small>продукт экосистемы <a href="https://chromewebstore.google.com/detail/wbin-%E2%80%94-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-wildberr/dkpbihfjchandhkllkmljeijnlignhpk?authuser=0&amp;hl=ru">WBin — аналитика Wildberries</a></small>
   </div>
   </div>
   <div class="bar">
   <nav class="sec" aria-label="Маркетплейс">
-    <button type="button" data-sec="wb" aria-pressed="true">WB</button><button type="button" data-sec="oz" aria-pressed="false">OZON</button><button type="button" disabled title="Раздел в разработке">YM <small>в разработке</small></button>
+    <button type="button" data-sec="wb" aria-pressed="true">WB</button><button type="button" data-sec="oz" aria-pressed="false">OZON</button><button type="button" data-sec="ym" aria-pressed="false">YM</button>
   </nav>
   <button type="button" class="help" id="btn-help" data-guide="guide-main"><b>?</b> Как пользоваться</button>
   <a class="tg" title="Вступайте в чат Telegram: вопросы по продуктам и сообщество селлеров/менеджеров" href="https://t.me/+oZ8CQNJbRN1jODIx" target="_blank" rel="noopener">
@@ -137,6 +137,48 @@
     <li>Нажмите «Настроить налоги» и выберите свой режим. Настройки общие с разделом WB.</li>
   </ol>
   <p><button type="button" data-guide="guide-oz-main">Подробная инструкция</button></p>
+</div>
+</div>
+
+<div id="sec-ym" hidden>
+<table class="up" width="100%"><tr>
+<td>
+  <b>1. Отчёт о платежах Маркета (xlsx)</b>
+  <input type="file" id="ym-f-report" accept=".xlsx" multiple><br>
+  <span class="status" id="ym-s-report"></span>
+  <p class="tools"><button type="button" data-guide="guide-ym-report">Инструкция</button></p>
+  <p>
+    <button type="button" id="ym-btn-tax">Настроить налоги</button>
+    <small id="ym-tax-now"></small>
+  </p>
+  <label><input type="checkbox" id="ym-pts-tax">
+  Баллы Маркета за скидки — тоже доход для налога</label>
+</td>
+<td>
+  <b>2. Себестоимость</b> <small>(Ваш SKU | Себестоимость)</small><br>
+  <input type="file" id="ym-f-cost" accept=".xlsx,.csv,.tsv,.txt"><br>
+  <span class="status" id="ym-s-cost"></span>
+  <p class="tools"><button type="button" data-guide="guide-ym-cost">Инструкция</button> <a href="templates/ym_sebestoimost.xlsx" download>&#11015; Скачать шаблон</a></p>
+</td>
+</tr></table>
+
+<p id="ym-toolbar" hidden>
+  <a href="#" id="ym-lnk-export">&#11015; Скачать XLSX</a>
+  &nbsp;|&nbsp; Прочие <a href="#" id="ym-lnk-other">[раскрыть]</a>
+  <span id="ym-tax-toggle" hidden>&nbsp;|&nbsp; Налог <a href="#" id="ym-lnk-tax">[раскрыть]</a></span>
+</p>
+
+<div id="ym-summary" hidden></div>
+
+<div id="ym-grid" class="ag-theme-balham grid" hidden></div>
+<div id="ym-empty">
+  <p><b>С чего начать</b></p>
+  <ol>
+    <li>Скачайте в кабинете Маркета отчёт «По платежам» за период и загрузите его в блок 1. Этого хватит, чтобы увидеть выручку и все услуги Маркета по SKU.</li>
+    <li>Добавьте себестоимость, чтобы увидеть прибыль.</li>
+    <li>Нажмите «Настроить налоги» и выберите свой режим. Настройки общие с разделами WB и OZON.</li>
+  </ol>
+  <p><button type="button" data-guide="guide-ym-main">Подробная инструкция</button></p>
 </div>
 </div>
 
@@ -541,6 +583,114 @@
   <div class="foot"><span></span><button type="button" data-close>Закрыть</button></div>
 </dialog>
 
+<dialog id="guide-ym-main" class="guide" aria-labelledby="guide-ym-main-t">
+  <div class="cap"><span id="guide-ym-main-t">Яндекс Маркет: как пользоваться</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="note">Считается фактическая маржинальность по отчёту о платежах: что вы продали, сколько Маркет взял за услуги и сколько осталось после себестоимости и налогов. Обязателен только первый файл.</div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      <b>Отчёт о платежах.</b> Скачайте его в кабинете Маркета за нужный период: как это сделать, написано под кнопкой «Инструкция» в блоке 1. Несколько файлов можно загрузить сразу, если периоды не пересекаются.
+    </td></tr>
+    <tr><th>2</th><td>
+      <b>Себестоимость.</b> Впишите в шаблон себестоимость одной штуки по «Вашему SKU» — артикулу продавца на Маркете. Шаблон лежит в блоке 2.
+    </td></tr>
+    <tr><th>3</th><td>
+      <b>Налоги.</b> Кнопка «Настроить налоги» в блоке 1: выберите режим и ставку. У Маркета есть особенность с баллами — см. «Как считаются показатели».
+    </td></tr>
+    <tr><th>4</th><td>
+      <b>Смотрите результат над таблицей.</b>
+      <ul>
+        <li>верхняя строка: платежи покупателей, возвраты и баллы Маркета за скидки, минус все услуги Маркета. Итог — <b>«Итого от Маркета»</b>: сколько придёт на счёт и сколько осталось баллами на Балансе;</li>
+        <li>нижняя строка вычитает себестоимость и налоги, в конце <b>«Прибыль»</b>.</li>
+      </ul>
+      Ниже то же самое по каждому SKU.
+    </td></tr>
+  </table>
+  </div>
+  <div class="foot"><span></span><button type="button" data-close>Понятно</button></div>
+</dialog>
+
+<dialog id="guide-ym-report" class="guide" aria-labelledby="guide-ym-report-t">
+  <div class="cap"><span id="guide-ym-report-t">Инструкция: как получить отчёт о платежах Маркета</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="note">В отчёте каждая строка — одна транзакция по заказу: платёж покупателя, возврат, баллы Маркета за скидку, услуга Маркета (удержанная из платежей или оплаченная баллами с Баланса). Работает для FBY, FBS, Экспресс и DBS.</div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      Откройте в <a href="https://partner.market.yandex.ru/" target="_blank" rel="noopener">кабинете Маркета</a> раздел «Финансы → Финансовые отчёты», вкладку <b>По платежам</b>.
+    </td></tr>
+    <tr><th>2</th><td>
+      Тип отчёта — <b>О платежах за период</b>. Выберите период, например неделю или месяц, и нажмите <b>Сформировать отчёт</b>.
+    </td></tr>
+    <tr><th>3</th><td>
+      Когда отчёт будет готов, скачайте xlsx в списке «Готовые отчёты». Ничего в нём не меняйте.
+    </td></tr>
+    <tr><th>4</th><td>
+      Загрузите файл в блок «1. Отчёт о платежах Маркета». Под кнопкой появится, сколько транзакций и SKU прочитано.
+    </td></tr>
+  </table>
+  <div class="note">В отчёт за период Маркет добавляет и старые транзакции, которые попали в платёжки этих дат. Сайт берёт только транзакции с датой внутри периода, а про остальные пишет над таблицей. Отменённые заказы («не будет переведён / удержан») не учитываются.</div>
+  </div>
+  <div class="foot"><span></span><button type="button" data-close>Закрыть</button></div>
+</dialog>
+
+<dialog id="guide-ym-cost" class="guide" aria-labelledby="guide-ym-cost-t">
+  <div class="cap"><span id="guide-ym-cost-t">Инструкция: себестоимость для Яндекс Маркета</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <div class="note">Себестоимость: во сколько вам обходится <b>одна штука</b> товара. Обычно это закупка, упаковка и доставка до склада.</div>
+  <table class="steps">
+    <tr><th>1</th><td>
+      <a href="templates/ym_sebestoimost.xlsx" download>Скачайте шаблон</a> и откройте его в Excel.
+    </td></tr>
+    <tr><th>2</th><td>
+      В столбец A впишите <b>Ваш SKU</b> — артикул продавца, как в отчёте Маркета. Все SKU есть в таблице сайта после загрузки отчёта: нажмите «Скачать XLSX».
+    </td></tr>
+    <tr><th>3</th><td>
+      В столбец B впишите себестоимость <b>в рублях за штуку</b>.
+      <table class="xl"><tr><td></td><td>A</td><td>B</td></tr>
+      <tr><td>1</td><th>Ваш SKU</th><th>Себестоимость</th></tr>
+      <tr><td>2</td><td>ART-001-42</td><td>1523</td></tr>
+      <tr><td>3</td><td>ART-002-44</td><td>890.50</td></tr></table>
+    </td></tr>
+    <tr><th>4</th><td>
+      Загрузите файл в блок «2. Себестоимость». Если у товара с продажами в таблице «Себестоимость» = «нет», прибыль по нему <b>завышена</b>: допишите его и загрузите файл снова.
+    </td></tr>
+  </table>
+  </div>
+  <div class="foot"><a href="templates/ym_sebestoimost.xlsx" download>&#11015; Скачать шаблон</a><button type="button" data-close>Закрыть</button></div>
+</dialog>
+
+<dialog id="guide-ym-calc" class="guide" aria-labelledby="guide-ym-calc-t">
+  <div class="cap"><span id="guide-ym-calc-t">Яндекс Маркет: как считаются показатели</span><button type="button" data-close title="Закрыть" aria-label="Закрыть">&#10005;</button></div>
+  <div class="body" tabindex="-1">
+  <h3>Выручка и итог от Маркета</h3>
+  <table class="calcs">
+    <tr><th>Выручка</th><td>Платежи покупателей минус возвраты плюс <b>баллы Маркета</b> за скидки по совместным акциям и баллам Плюса. Это ваша цена продавца: от неё Маркет считает размещение, доставку и перевод платежа.</td></tr>
+    <tr><th>Баллы Маркета</th><td>Скидку покупателю Маркет возмещает баллами на ваш Баланс. Баллами автоматически оплачиваются размещение, буст и средняя миля (до 99%, не меньше 1&nbsp;₽ за штуку), остаток в конце месяца выплачивается премией.</td></tr>
+    <tr><th>Услуги Маркета</th><td>Все услуги по товару: и удержанные из платежей («Оплата услуг Маркета»), и оплаченные баллами («Скидка за участие в совместных акциях»). Столбец «↳ оплачено баллами» — вторая часть.</td></tr>
+    <tr><th>Итого от Маркета</th><td>Выручка &minus; услуги Маркета. Над таблицей разбито на «на счёт» (деньги в платёжках) и «на Баланс баллов».</td></tr>
+    <tr><th>Прибыль</th><td>Итого от Маркета &minus; себестоимость&nbsp;&times;&nbsp;(продажи&nbsp;&minus;&nbsp;возвраты) &minus; налог &minus; взносы&nbsp;ИП &minus; НДС.</td></tr>
+    <tr><th>Маржа / ROI</th><td>Прибыль / выручка; прибыль / (себестоимость + продвижение).</td></tr>
+  </table>
+  <h3>Статьи услуг</h3>
+  <table class="calcs">
+    <tr><th>Размещение</th><td>«Размещение товарных предложений»: % от цены продавца по тарифу категории (с подпиской — сниженный).</td></tr>
+    <tr><th>Доставка покупателю</th><td>5% от цены продавца, не больше 1&nbsp;000&nbsp;₽.</td></tr>
+    <tr><th>Средняя миля</th><td>По объёму товара: 92&nbsp;₽ за первый литр и 8&nbsp;₽ за каждый следующий.</td></tr>
+    <tr><th>Невыкупы и возвраты</th><td>«Доставка невыкупов и возвратов» обратно на склад.</td></tr>
+    <tr><th>Продвижение</th><td>Буст продаж, полки, отзывы за баллы. ДРР — от выручки.</td></tr>
+    <tr><th>Приём и перевод платежей</th><td>Приём платежа и перевод платежа (1,6–3,3% по графику выплат).</td></tr>
+    <tr><th>Прочие</th><td>Остальное, например «Скидка за лояльность» (в плюс). Раскрываются кнопкой «Прочие [раскрыть]».</td></tr>
+  </table>
+  <h3>Налоги</h3>
+  <table class="calcs">
+    <tr><th>Налоговая база</th><td>УСН «Доходы» и НПД&nbsp;— по умолчанию деньги покупателей (платежи минус возвраты) плюс остаток баллов на Балансе: он выплачивается премией. Баллы, ушедшие на оплату услуг, по условиям Маркета — скидка на услуги, а не доход. Если ваш бухгалтер считает доходом все баллы, включите галочку «Баллы Маркета за скидки — тоже доход для налога». УСН «Доходы минус расходы» и ОСН&nbsp;— прибыль до налога.</td></tr>
+    <tr><th>Взносы ИП и НДС</th><td>Как в разделе WB: взносы за дни отчёта, НДС выделяется из налоговой базы.</td></tr>
+  </table>
+  <div class="note">Хранение, приёмка, вывоз и утилизация FBY в отчёт о платежах не попадают — их нет и в расчёте. Они есть в отчёте «По стоимости услуг».</div>
+  </div>
+  <div class="foot"><span></span><button type="button" data-close>Закрыть</button></div>
+</dialog>
+
 <dialog id="simdlg">
   <form id="simform" method="dialog">
     <b>Симулятор: <span id="sim-title"></span></b><br><br>
@@ -614,7 +764,8 @@
 
 <script src="lib/xlsx.full.min.js"></script>
 <script src="lib/ag-grid-community.min.js"></script>
-<script src="app.js?v=2026121407"></script>
-<script src="ozon.js?v=2026121407"></script>
+<script src="app.js?v=2026121408"></script>
+<script src="ozon.js?v=2026121408"></script>
+<script src="ym.js?v=2026121408"></script>
 </body>
 </html>

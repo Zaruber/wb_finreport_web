@@ -12,7 +12,7 @@ let TAX = { mode: "", choice: "", custom: "",  // choice: 6/15/25/other/none
             ins: false, insFix: "57390", ins1: true, emp: false, nds: "", min1: false };  // «Больше настроек»
 let PERIOD = { days: "", ndsIn: "" };  // относится к одному отчёту: не запоминаем, новая детализация сбрасывает
 let REP_DAYS = 0;  // дней в отчёте по датам строк
-let SECTION = "wb";  // активный раздел: wb | oz (ozon.js); налоги общие, период — свой у раздела
+let SECTION = "wb";  // активный раздел: wb | oz (ozon.js) | ym (ym.js); налоги общие, период — свой у раздела
 let SKIP = false;  // прятать «Оказание услуг WB Продвижение» — фильтр на показе, данные не трогает
 let showOther = false, showTax = false;
 
@@ -120,7 +120,7 @@ function taxRate() {
 
 const taxIns = () => TAX.ins && TAX.mode !== "НПД";  // самозанятый ИП взносы не платит и НДС не начисляет
 const taxNds = () => TAX.mode === "НПД" ? 0 : num(TAX.nds);
-const repDays = () => SECTION === "oz" ? OZ_DAYS : REP_DAYS;
+const repDays = () => SECTION === "oz" ? OZ_DAYS : SECTION === "ym" ? YM_DAYS : REP_DAYS;
 const periodDays = () => num(PERIOD.days) > 0 ? num(PERIOD.days) : repDays() || 7;
 
 // «2026-11-09», «09.11.2026», число Excel → номер дня; не дата → NaN
@@ -789,6 +789,7 @@ $("taxform").addEventListener("submit", () => {
   localStorage.setItem("tax", JSON.stringify(TAX));
   render();
   if (typeof ozRender === "function") ozRender();
+  if (typeof ymRender === "function") ymRender();
 });
 
 // восстановить настройки

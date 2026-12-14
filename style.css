@@ -242,3 +242,4 @@ table.xl tr:first-child td, table.xl td:first-child { background: #e8e6df; color
 table.calcs { border-collapse: collapse; width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
 table.calcs th, table.calcs td { border: 1px solid #bbb; padding: 6px 10px; vertical-align: top; text-align: left; }
 table.calcs th { width: 28%; box-sizing: border-box; background: #f2f2ee; }
+.brand .b-ym { background: #fc3f1d; }
