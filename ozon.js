@@ -91,7 +91,11 @@ function ozCompute(oFlag, tFlag) {
     if (b === "sale" || b === "ret") {
       a[b] += r.sum;
       const main = /реализац|выручк/i.test(r.type);  // сама продажа; баллы и программы партнёров — доплаты к ней
-      if (main) { if (b === "sale") a.qs += r.qty; else a.qr += r.qty; }
+      // штуки берут знак от суммы: сторно продажи (минус в «Продажах») — −1 продажа, сторно возврата — −1 возврат
+      if (main) {
+        const q = Math.abs(r.qty), s = Math.sign(r.sum);
+        if (b === "sale") a.qs += s < 0 ? -q : q; else a.qr += s > 0 ? -q : q;
+      }
       else a.extra += r.sum;
     } else {
       a[b] += r.sum;
