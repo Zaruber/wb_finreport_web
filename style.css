@@ -116,6 +116,10 @@ table.up input[type=file] { margin: 3px 0; max-width: 100%; }
 table.up label { display: block; margin-top: 6px; }
 .status { color: #060; }
 .warn-text { color: #b00020; }
+.cost-warn { margin: 6px 0; padding: 6px 10px; background: #fff3f3; border: 1px solid #e3a0a0; line-height: 1.5; }
+.cost-warn div { color: #000; overflow-wrap: anywhere; }
+.cost-warn small { display: block; color: #555; }
+.no-cost { background: #ffd6d6; color: #b00020; }
 table.up .tools { margin: 8px 0 0; }
 table.up .tools a { margin-left: 4px; white-space: nowrap; }
 table.up .tools a:first-child { margin-left: 0; }

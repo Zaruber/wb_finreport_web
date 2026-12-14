@@ -147,7 +147,7 @@ function ozCompute(oFlag, tFlag) {
   const RATIO = new Set(["Ср. цена продажи", "Комиссия, %", "Логистика, %", "ДРР, %", "Себестоимость, %",
                          "Прибыль на ед.", "Маржа, %", "ROI, %", "↳ Ставка, %"]);
 
-  const rows = [], total = {};
+  const rows = [], total = {}, miss = [];
   calc.forEach(({ a, qty, rev, advExt, cogs, pre }, i) => {
     const tax = T.tax * byBase[i], base = T.base * byBase[i], ins = T.ins * byRev[i], nds = T.nds * byRev[i];
     const profit = pre - tax - ins - nds;
@@ -167,7 +167,13 @@ function ozCompute(oFlag, tFlag) {
     for (const t of types) v["↳ " + t] = -(a.types[t] || 0);
     const vals = cols.slice(3).map(c => v[c]);
     cols.slice(3).forEach((c, j) => { if (!RATIO.has(c)) total[c] = (total[c] || 0) + (vals[j] || 0); });
-    rows.push([a.sku, a.art, a.name, ...vals]);
+    const row = [a.sku, a.art, a.name, ...vals];
+    // файл себестоимости загружен, а этот SKU/артикул в нём не найден — считаем как 0, но предупреждаем
+    if (Object.keys(OZ_COST).length && qty && a.sku !== OZ_NOSKU && !a.advOnly && calc[i].cost === undefined) {
+      row.noCost = true;
+      miss.push({ key: a.sku, art: a.art, qty, rev });
+    }
+    rows.push(row);
   });
   const tRev = total["Выручка"] || 0, tQty = (total["Продаж, шт"] || 0) - (total["Возвратов, шт"] || 0);
   const tAdv = (total["Продвижение"] || 0) + (total["Реклама вне Ozon"] || 0);
@@ -183,7 +189,7 @@ function ozCompute(oFlag, tFlag) {
     c === "Маржа, %" ? tP(total["Прибыль"]) :
     c === "ROI, %" ? ((total["Себестоимость"] || 0) + tAdv > 0 ? (total["Прибыль"] || 0) / ((total["Себестоимость"] || 0) + tAdv) * 100 : null) :
     (total[c] || 0))];
-  return { cols, rows, foot, rate, T, total };
+  return { cols, rows, foot, rate, T, total, miss };
 }
 
 // ---------- вывод ----------
@@ -229,6 +235,7 @@ function ozRenderSummary(data) {
     if (note && Math.abs(note[1]) >= 0.005) row.append(cell(note[1] < 0 ? "−" : "", note[0], note[1], "note"));
     box.append(row);
   }
+  costWarn(box, data.miss, "SKU", "SKU или артикул продавца");
 }
 
 const OZ_HINTS = {
@@ -255,8 +262,10 @@ function ozColDefs(cols) {
     d.type = "rightAligned";
     d.width = c.startsWith("↳") || c === "Итого начислено" ? 130 : 105;
     if (c === "Выручка") d.sort = "desc";
+    if (c === "Себестоимость") d.cellClassRules = { "no-cost": p => !!(p.data && p.data.noCost) };
     if (c === "↳ Ставка, %") d.valueFormatter = p => p.value == null ? "" : String(p.value);
     else if (c.endsWith("%")) d.valueFormatter = p => p.value == null ? "" : p.value.toFixed(1);
+    else if (c === "Себестоимость") d.valueFormatter = p => p.data && p.data.noCost ? "нет" : fmt(p.value);
     else d.valueFormatter = p => fmt(p.value);
     return d;
   });

@@ -308,6 +308,7 @@ function compute(oFlag, tFlag) {
   const solds = calc.map(c => c.sold), bySold = shares(solds);
   const byBase = INCOME_MODES.includes(TAX.mode) ? bySold
     : shares(calc.map((c, i) => c.pre - (T.nds + T.ins) * bySold[i]), solds);
+  const miss = [];
   for (const [i, { nm, a, qtyNet, sold, revenue, acq, comm, pay, logistics, cogs, adv, storage, other, pre }] of calc.entries()) {
     const base = T.base * byBase[i], tax = T.tax * byBase[i], ins = T.ins * bySold[i], nds = T.nds * bySold[i];
     const profit = pre - tax - ins - nds;
@@ -326,7 +327,13 @@ function compute(oFlag, tFlag) {
               pct(profit),
               cogs + adv ? profit / (cogs + adv) * 100 : null);
     cols.slice(2).forEach((c, i) => { if (!RATIO.has(c)) total[c] = (total[c] || 0) + vals[i]; });
-    rows.push([nm, a.supplier_art, ...vals]);
+    const row = [nm, a.supplier_art, ...vals];
+    // себестоимость загружена, а для этого артикула её нет — считаем как 0, но предупреждаем
+    if (Object.keys(COST).length && qtyNet && (SIM[nm] || {}).cost == null && COST[nm] == null) {
+      row.noCost = true;
+      miss.push({ key: nm, art: a.supplier_art, qty: qtyNet, rev: revenue });
+    }
+    rows.push(row);
   }
   const tQty = (total["Продаж, шт"] || 0) - (total["Возвратов, шт"] || 0);
   const tInvest = (total["Себестоимость"] || 0) + (total["Реклама"] || 0);
@@ -346,7 +353,7 @@ function compute(oFlag, tFlag) {
     c === "ROI, %" ? (tInvest ? (total["Прибыль"] || 0) / tInvest * 100 : null) :
     (total[c] || 0);
   const foot = ["ИТОГО", "", ...cols.slice(2).map(footVal)];
-  return { cols, rows, foot, rate, T };
+  return { cols, rows, foot, rate, T, miss };
 }
 
 // Две строки над таблицей: сколько ВБ заплатит за отчёт и как из этого получается прибыль.
@@ -407,6 +414,25 @@ function renderSummary(data) {
     if (note) row.append(cell(note[1] < -0.005 ? "−" : "", note[0], note[1], "note"));
     box.append(row);
   }
+  costWarn(box, data.miss, "артикулов ВБ", "артикул ВБ (nmID)");
+}
+
+// предупреждение: товары с продажами, для которых в файле себестоимости нет строки (посчитаны с нулём)
+function costWarn(box, miss, what, keyName) {
+  if (!miss || !miss.length) return;
+  const qty = miss.reduce((t, m) => t + m.qty, 0), rev = miss.reduce((t, m) => t + m.rev, 0);
+  miss.sort((x, y) => y.rev - x.rev);
+  const w = document.createElement("div");
+  w.className = "warn-text cost-warn";
+  const b = document.createElement("b");
+  b.textContent = `Не найдена себестоимость (${what}: ${miss.length}). Продажи ${fmt(qty)} шт. на ${fmt(rev)} ₽ посчитаны с нулевой себестоимостью — прибыль по ним завышена.`;
+  const list = document.createElement("div");
+  list.textContent = miss.slice(0, 15).map(m => m.key + (m.art ? ` (${m.art})` : "")).join(", ")
+    + (miss.length > 15 ? ` и ещё ${miss.length - 15}` : "") + ".";
+  const tip = document.createElement("small");
+  tip.textContent = `Добавьте их в файл себестоимости: в столбце A — ${keyName} точно как в отчёте, в B — себестоимость за 1 шт. В таблице такие ячейки «Себестоимость» подсвечены.`;
+  w.append(b, list, tip);
+  box.append(w);
 }
 
 const COL_HINTS = {
@@ -435,8 +461,10 @@ function colDefs(cols) {
     d.width = c.startsWith("↳") || c === "К перечислению" || c === "Прочие удержания" ? 130 : 105;
     d.headerTooltip = COL_HINTS[c] || c;
     if (c === "К перечислению") d.sort = "desc";
+    if (c === "Себестоимость") d.cellClassRules = { "no-cost": p => !!(p.data && p.data.noCost) };
     if (c.startsWith("↳ Ставка")) d.valueFormatter = p => p.value == null ? "" : String(p.value);
     else if (c.endsWith("%")) d.valueFormatter = p => p.value == null ? "" : p.value.toFixed(1);
+    else if (c === "Себестоимость") d.valueFormatter = p => p.data && p.data.noCost ? "нет" : fmt(p.value);
     else d.valueFormatter = p => fmt(p.value);
     return d;
   });
