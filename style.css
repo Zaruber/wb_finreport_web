@@ -1,6 +1,13 @@
 /* Web 1.0: белый фон, Verdana, синие ссылки, простые рамки. Ничего лишнего. */
 body {
-  background: #fff;
+  /* фон — бухгалтерская миллиметровка (тайл в духе Geocities): мелкая клетка 8px и крупная 40px */
+  background: #fbfbf6;
+  background-image:
+    linear-gradient(#dfe6ee 1px, transparent 1px),
+    linear-gradient(90deg, #dfe6ee 1px, transparent 1px),
+    linear-gradient(#eef1f4 1px, transparent 1px),
+    linear-gradient(90deg, #eef1f4 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
   color: #000;
   font: 13px Verdana, Geneva, sans-serif;
   margin: 16px;
@@ -11,8 +18,26 @@ h2 { margin: 0 0 8px; font-size: 17px; }
 /* шапка: логотип WBin и подпись слева, помощь и чат справа */
 .hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
 .hdr h2 { margin: 0 0 2px; }
-.hdr .name { margin-right: auto; }
-.logo { height: 44px; display: block; }
+/* плашка бренда: значок + название в одной «плюшке» — бевел-рамка и градиент заголовка окна 98-го */
+.hdr .plate {
+  display: flex; align-items: center; gap: 10px;
+  box-sizing: border-box; min-height: 60px; padding: 5px 16px 5px 6px; margin-right: auto;
+  background: linear-gradient(90deg, #000080, #1084d0);
+  border: 1px solid; border-color: #fff #404040 #404040 #fff;
+  outline: 1px solid #808080;
+  color: #fff;
+}
+.hdr .plate small { color: #dfe8ff; font-size: 11px; }
+.hdr .plate small a { color: #fff; }
+.logo { height: 46px; width: 46px; display: block; }
+.brand { margin: 0 0 3px; font: italic 900 24px/1 "Arial Black", Verdana, sans-serif; letter-spacing: -1px; color: #fff;
+  text-shadow: 2px 2px 0 #000040; }
+.brand i { font-style: italic; color: #fff; }
+.brand sup { margin-left: 6px; vertical-align: 10px; letter-spacing: 0; text-shadow: none; }
+.brand sup b { font: bold 9px Verdana, sans-serif; color: #fff; padding: 1px 3px; margin-right: 2px;
+  border: 1px solid #fff; }
+.brand .b-wb { background: #cb11ab; }
+.brand .b-oz { background: #005bff; }
 .hdr .help, .hdr .tg {
   box-sizing: border-box;
   height: 44px;
@@ -30,7 +55,7 @@ h2 { margin: 0 0 8px; font-size: 17px; }
 .hdr .help:hover, .hdr .tg:hover { background: #ddd; }
 .hdr .help:active, .hdr .tg:active { border-color: #808080 #fff #fff #808080; }
 /* переключатель разделов WB | OZON | YM: бевел-кнопки, нажатая — вдавлена */
-.hdr .sec { display: flex; height: 44px; }
+.hdr .sec { display: flex; }
 .hdr .sec button {
   height: 44px;
   padding: 0 16px;
@@ -40,14 +65,35 @@ h2 { margin: 0 0 8px; font-size: 17px; }
   margin-right: 1px;
   font-weight: bold;
 }
+.hdr .sec button:last-child { margin-right: 0; }
 .hdr .sec button[aria-pressed="true"] { background: #fff; border-color: #808080 #fff #fff #808080; color: #00c; }
 .hdr .sec button:disabled { color: #888; font-weight: normal; cursor: default; background: #f2f2ee; }
-.hdr .sec button:disabled small { display: block; font-size: 10px; color: #888; }
-@media (max-width: 480px) {
-  .hdr .sec { width: calc(100vw - 32px); }
-  .hdr .sec button { flex: 1; padding: 0 6px; }
-  .hdr .name { flex: 1; }
-  .hdr .tg, .hdr .help { height: auto; min-height: 44px; width: calc(100vw - 32px); }
+.hdr .sec button:disabled small { display: block; font-size: 10px; color: #888; white-space: nowrap; }
+/* панель справа: разделы | помощь | чат — одна высота, один шаг; не влезает — уходит под логотип целиком */
+.hdr .bar { display: flex; align-items: stretch; gap: 10px; }
+.hdr .bar .help { display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.hdr .tg span { white-space: nowrap; }
+@media (max-width: 1120px) {
+  .hdr .plate { margin-right: 0; }
+  .hdr .bar { width: 100%; }
+  .hdr .sec { flex: 3 1 auto; }
+  .hdr .sec button { flex: 1 1 0; padding: 0 8px; }
+  .hdr .bar .help { flex: 1 1 auto; }
+  .hdr .tg { flex: 2 1 auto; }
+}
+@media (max-width: 560px) {
+  .hdr .bar { flex-wrap: wrap; gap: 8px; }
+  .hdr .sec { flex: 1 0 100%; }
+  .hdr .bar .help, .hdr .tg { flex: 1; }
+  .hdr .bar .help { padding: 0 8px; }
+  .hdr .tg small { display: none; }
+}
+@media (max-width: 400px) {
+  .hdr .plate { width: 100%; padding-right: 8px; }
+  .logo { height: 40px; width: 40px; }
+  .brand { font-size: 21px; }
+  .hdr { gap: 8px; }
+  .hdr .bar .help, .hdr .tg { padding: 0 6px; gap: 6px; }
 }
 hr { border: 0; border-top: 1px solid #999; }
 
